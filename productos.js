@@ -36,7 +36,7 @@ const PAGO = {
   tipoCuenta: "Cuenta monetaria en quetzales",
   numeroCuenta: "",              // opcional: tu número de cuenta para depósitos
   documento: "",
-  instagram: "",                 // ← tu usuario de Instagram, sin @
+  instagram: "theplottyworks",   // tu usuario de Instagram, sin @
   whatsapp: "",                  // vacío = no se muestra
   correo: "",
   instrucciones: "Haz el pago y envíame el comprobante por mensaje directo en Instagram. Te mando tu producto en menos de 24 horas."
