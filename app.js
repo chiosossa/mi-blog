@@ -23,7 +23,7 @@ function tarjetaProducto(p) {
     boton = `<span class="btn btn-off">Próximamente</span>`;
   }
   return `
-    <article class="producto">
+    <article class="producto" id="${esc(p.id)}">
       ${p.imagen ? `<img src="${esc(p.imagen)}" alt="">` : ""}
       <div class="producto-cuerpo">
         <span class="etiqueta ${gratis ? "etq-gratis" : "etq-pago"}">${gratis ? "Gratis" : formatoPrecio(p.precio)}</span>
