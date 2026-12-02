@@ -95,6 +95,23 @@ function cerrarPago() {
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarPago(); });
 
+// Pega en un artículo:  [[video:ENLACE]]  (YouTube, Instagram, TikTok o un archivo .mp4)
+function videoHtml(url) {
+  let src = null, vertical = false, m;
+  if ((m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/))) {
+    src = `https://www.youtube-nocookie.com/embed/${m[1]}`; vertical = /shorts\//.test(url);
+  } else if ((m = url.match(/instagram\.com\/(?:reel|reels|p|tv)\/([\w-]+)/))) {
+    src = `https://www.instagram.com/p/${m[1]}/embed`; vertical = true;
+  } else if ((m = url.match(/tiktok\.com\/.*\/video\/(\d+)/))) {
+    src = `https://www.tiktok.com/embed/v2/${m[1]}`; vertical = true;
+  } else if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) {
+    return `<div class="video"><video src="${esc(url)}" controls playsinline preload="metadata"></video></div>`;
+  }
+  if (!src) return `<p><a href="${esc(url)}" target="_blank" rel="noopener">Ver video ▶</a></p>`;
+  return `<div class="video${vertical ? " vertical" : ""}"><iframe src="${esc(src)}" loading="lazy" allowfullscreen
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"></iframe></div>`;
+}
+
 function textoAHtml(txt) {
   const inline = s => esc(s)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
@@ -106,6 +123,10 @@ function textoAHtml(txt) {
       const p = PRODUCTOS.find(x => x.id === m[1]);
       return p ? `<div class="productos productos-uno">${tarjetaProducto(p)}</div>` : "";
     }
+    const v = bloque.match(/^\[\[video:(\S+)\]\]$/);
+    if (v) return videoHtml(v[1]);
+    const im = bloque.match(/^\[\[imagen:(\S+?)(?:\|(.+))?\]\]$/);
+    if (im) return `<figure class="foto"><img src="${esc(im[1])}" alt="${esc(im[2] || "")}" loading="lazy">${im[2] ? `<figcaption>${esc(im[2])}</figcaption>` : ""}</figure>`;
     if (bloque.startsWith("## ")) return `<h2>${inline(bloque.slice(3))}</h2>`;
     return `<p>${inline(bloque).replace(/\n/g, "<br>")}</p>`;
   }).join("\n");

@@ -7,6 +7,11 @@
    Trucos:  ## Subtítulo      **negrita**      [texto del enlace](https://...)
    Para mencionar un producto escribe:  [[producto:id-del-producto]]
    y aparecerá su tarjeta con el botón de descarga o compra.
+
+   Para poner un VIDEO (en su propio párrafo):  [[video:ENLACE]]
+     Sirve con enlaces de YouTube, Instagram (reels) y TikTok. Ejemplo:
+     [[video:https://www.instagram.com/reel/ABC123/]]
+   Para poner una FOTO (súbela a la carpeta img/):  [[imagen:img/mi-foto.jpg|Texto debajo de la foto]]
    ===================================================================== */
 
 const ARTICULOS = [
