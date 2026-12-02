@@ -71,3 +71,5 @@ button.btn { width: 100%; border: 0; font: inherit; font-weight: 600; cursor: po
 .nota { color: var(--suave); font-size: .9rem; margin: 0 0 16px; }
 .btn-whatsapp { background: #25d366; color: #0b3d1f; margin-top: 8px; }
 .btn-correo { background: var(--texto); color: #fff; margin-top: 8px; }
+.btn-banco { background: #1f4e8c; color: #fff; margin-top: 14px; }
+.btn-banco + .nota { margin-top: 8px; }

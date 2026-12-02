@@ -21,7 +21,7 @@
        (Sube el archivo a tu plataforma de pago en su lugar.)
    ===================================================================== */
 
-const MONEDA = "USD";   // cambia a "EUR", "MXN", "ARS", "COP", "CLP", "PEN", "BOB"...
+const MONEDA = "GTQ";   // cambia a "EUR", "MXN", "ARS", "COP", "CLP", "PEN", "BOB"...
 
 /* ---------- TUS DATOS PARA RECIBIR PAGOS (depósito / transferencia / QR) ----------
    Se muestran cuando alguien pulsa "Comprar" en un producto que NO tiene enlacePago.
@@ -29,15 +29,16 @@ const MONEDA = "USD";   // cambia a "EUR", "MXN", "ARS", "COP", "CLP", "PEN", "B
    - whatsapp: tu número con código de país, sin "+" ni espacios (ej: 56912345678).
    Deja vacío ("") lo que no quieras mostrar. */
 const PAGO = {
-  qr: "img/qr-ejemplo.svg",
-  banco: "Banco Ejemplo",
-  titular: "Tu Nombre",
-  tipoCuenta: "Cuenta de ahorros",
-  numeroCuenta: "0000 0000 0000",
-  documento: "",                 // RUT / DNI / CI / CBU, si tu país lo pide
-  whatsapp: "",                  // ← pon tu número para que te manden el comprobante
-  correo: "",                    // opcional, alternativa al WhatsApp
-  instrucciones: "Haz el pago y envíame el comprobante. Te mando tu producto en menos de 24 horas."
+  qr: "img/qr-pago.svg",
+  enlace: "https://belappgt.bi.com.gt/qr?type=tm&qrdata=524dd90c4b66ef799d78e357626c640f",  // enlace de transferencia de tu banco
+  banco: "Banco Industrial",
+  titular: "Rocío Sosa",
+  tipoCuenta: "Cuenta monetaria en quetzales",
+  numeroCuenta: "",              // opcional: tu número de cuenta para depósitos
+  documento: "",
+  whatsapp: "50259013051",       // Guatemala (502) + tu número
+  correo: "",
+  instrucciones: "Haz el pago y envíame el comprobante por WhatsApp. Te mando tu producto en menos de 24 horas."
 };
 
 const PRODUCTOS = [
