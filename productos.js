@@ -61,5 +61,14 @@ const PRODUCTOS = [
     precio: 49,
     archivo: "",     // vacío: el archivo NO está en el blog; lo envías tú al recibir el pago
     enlacePago: ""   // vacío = se paga con Fri o Banco Industrial (datos de PAGO, arriba)
+  },
+  {
+    id: "book-tracker",
+    titulo: "Book Tracker · Mi diario de lectura",
+    descripcion: "Para lectoras que aman llevar el control de sus libros. PDF de 15 páginas para imprimir o usar en tablet: colorea tu librero, juega el bingo lector, escribe tus reseñas con estrellas, corazones y lágrimas, guarda tus frases favoritas y arma tu wrap up del año.",
+    imagen: "img/book-tracker.jpg",
+    precio: 39,
+    archivo: "",     // vacío: el archivo NO está en el blog; lo envías tú al recibir el pago
+    enlacePago: ""
   }
 ];
