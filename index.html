@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi Blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="sitio">
+    <div class="contenedor">
+      <a class="logo" href="index.html">Mi Blog</a>
+      <nav><a href="#articulos">Blog</a><a href="#tienda">Tienda</a></nav>
+    </div>
+  </header>
+
+  <div class="hero contenedor">
+    <h1>Recursos para crear y organizarte mejor</h1>
+    <p>Artículos, ideas y productos digitales. Muchos son gratis: descárgalos y úsalos.</p>
+  </div>
+
+  <section id="articulos">
+    <div class="contenedor">
+      <h2>Últimos artículos</h2>
+      <div class="articulos" id="lista-articulos"></div>
+    </div>
+  </section>
+
+  <section id="tienda">
+    <div class="contenedor">
+      <h2>Productos digitales</h2>
+      <div class="productos" id="lista-productos"></div>
+    </div>
+  </section>
+
+  <footer>© 2026 Mi Blog</footer>
+
+  <script src="productos.js"></script>
+  <script src="articulos.js"></script>
+  <script src="app.js"></script>
+  <script>pintarInicio();</script>
+</body>
+</html>
