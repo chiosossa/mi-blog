@@ -1,4 +1,4 @@
-# Mi Blog — guía rápida
+# plottyworks — guía rápida
 
 ## Qué editar
 - **productos.js** → tus productos y tus datos de pago (QR, banco, WhatsApp).
