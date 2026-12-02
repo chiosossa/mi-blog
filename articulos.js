@@ -11,6 +11,45 @@
 
 const ARTICULOS = [
   {
+    slug: "por-que-llevar-un-diario-de-lectura",
+    titulo: "¿Por qué llevar un diario de lectura si ya tengo Goodreads?",
+    fecha: "2026-12-02",
+    resumen: "Las apps guardan tus libros. Un diario de lectura guarda lo que sentiste leyéndolos.",
+    contenido: `
+Me pasa seguido: alguien me pregunta "¿de qué trataba ese libro que te encantó?" y me quedo en blanco. Sé que lo amé, sé que lloré… pero ¿por qué? ¿Qué frase me marcó? ¿Qué personaje no me dejaba dormir?
+
+Por eso empecé a llevar un diario de lectura.
+
+## Las apps cuentan libros. Un diario cuenta historias.
+
+Goodreads y Fable están bien para registrar lo que lees. Pero un diario es otra cosa: es tu espacio para escribir lo que pensaste, pegar la portada, subrayar tu frase favorita y calificar cuánto te enamoraste, cuánto lloraste y qué tan picante estuvo. 🌶️
+
+## Leer también se disfruta despacio
+
+Escribir sobre un libro te hace recordarlo mejor. Y hay algo muy bonito en abrir tu diario a fin de año y ver todo lo que viviste página a página.
+
+## 5 ideas para empezar tu diario de lectura
+
+**1. Colorea un lomo por cada libro que termines.** Ver tu librero llenarse es la mejor motivación.
+
+**2. Escribe tu reseña apenas cierres el libro.** Aunque sean tres líneas: lo que sentiste se olvida rápido.
+
+**3. Guarda tus frases favoritas.** Con el número de página, para volver a ellas.
+
+**4. Ponte retos divertidos.** Un libro de autora latinoamericana, uno con portada amarilla, uno que lleve años en tu TBR…
+
+**5. Haz tu wrap up del año.** Tu top 3, la decepción del año y el libro que más te hizo llorar.
+
+## Mi Book Tracker
+
+Diseñé un Book Tracker con todo esto y más: tu librero para colorear, un Bingo Lector con 25 retos, hojas de reseña con estrellas ⭐, corazones ♡, lágrimas 💧 y chiles 🌶️, tus personajes favoritos, tus sagas y tu wrap up del año. Lo puedes imprimir o usar en tu tablet.
+
+[[producto:book-tracker]]
+
+¿Y tú? ¿Llevas registro de tus lecturas o eres de las que confía en su memoria? Cuéntame en Instagram: **@theplottyworks** 📚
+`
+  },
+  {
     slug: "a-donde-se-va-mi-dinero",
     titulo: "¿A dónde se va mi dinero? 3 pasos para descubrirlo",
     fecha: "2026-12-01",
