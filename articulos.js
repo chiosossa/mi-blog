@@ -11,26 +11,28 @@
 
 const ARTICULOS = [
   {
-    slug: "organiza-tu-2027",
-    titulo: "Cómo organizar tu 2027 sin agobiarte",
+    slug: "a-donde-se-va-mi-dinero",
+    titulo: "¿A dónde se va mi dinero? 3 pasos para descubrirlo",
     fecha: "2026-12-01",
-    resumen: "Mi método de tres pasos para planificar el año, y un planner gratis para empezar hoy.",
+    resumen: "Si llegas a fin de mes sin saber en qué se te fue el sueldo, esto es para ti.",
     contenido: `
-Planificar el año no tiene por qué ser una tarea enorme. Yo lo hago en tres pasos y en menos de una tarde.
+Llega el día 20 y la cuenta ya está temblando. No compraste nada grande… ¿entonces? Casi siempre la respuesta está en los gastos pequeños que no anotamos.
 
-## 1. Mira hacia atrás
+## 1. Anota TODO durante un mes
 
-Antes de pensar en metas nuevas, escribe qué funcionó este año y qué no.
+El cafecito, el parqueo, las uñas, la refacción de los niños. Lo pequeño suma, y mucho.
 
-## 2. Elige solo tres prioridades
+## 2. Agrupa tus gastos por rubro
 
-Más de tres y ninguna avanza. **Tres es el número mágico.**
+Súper, carro, colegiaturas, belleza, ropa… Cuando ves los totales por rubro, de pronto todo tiene sentido.
 
-## 3. Bájalo al calendario
+## 3. Ponle un límite a cada rubro
 
-Una meta sin fecha es un deseo. Para eso preparé este planner, que puedes descargar gratis:
+No se trata de dejar de darte gustos, sino de decidir **cuánto** quieres gastar en ellos.
 
-[[producto:planner-2027]]
+Para hacerlo fácil diseñé mi **Planner de Gastos**: un PDF lindo para imprimir y un Excel que hace las cuentas por ti.
+
+[[producto:planner-de-gastos]]
 `
   },
   {
@@ -39,9 +41,9 @@ Una meta sin fecha es un deseo. Para eso preparé este planner, que puedes desca
     fecha: "2026-11-20",
     resumen: "Por qué abrí este espacio y qué vas a encontrar aquí.",
     contenido: `
-Hola, y gracias por pasar por aquí. En este blog comparto ideas, recursos y productos digitales para ayudarte a crear y organizarte mejor.
+Hola, y gracias por pasar por aquí. Este es mi rincón para compartir lo que me gusta y lo que me ayuda a vivir más organizada.
 
-Muchos de ellos los puedes descargar gratis. Échale un vistazo a la [tienda](index.html#tienda).
+Aquí hablamos de libros, de moda, de autoestima y de cosas de la vida. También vas a encontrar herramientas lindas para organizarte, como mi [Planner de Gastos](index.html#tienda).
 `
   }
 ];

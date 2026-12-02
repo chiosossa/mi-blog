@@ -54,30 +54,12 @@ const PAGO = {
 
 const PRODUCTOS = [
   {
-    id: "planner-2027",
-    titulo: "Planner digital 2027",
-    descripcion: "Agenda imprimible con vista anual, mensual y semanal. 52 páginas en PDF.",
-    imagen: "img/planner.svg",
-    precio: 0,
-    archivo: "descargas/planner-2027.pdf",
-    enlacePago: ""
-  },
-  {
-    id: "guia-redes",
-    titulo: "Guía: 30 ideas de contenido",
-    descripcion: "Un mes completo de publicaciones para redes sociales, con plantillas.",
-    imagen: "img/guia.svg",
-    precio: 0,
-    archivo: "descargas/guia-30-ideas.pdf",
-    enlacePago: ""
-  },
-  {
-    id: "pack-plantillas",
-    titulo: "Pack de plantillas Canva",
-    descripcion: "20 plantillas editables para posts, historias y portadas.",
-    imagen: "img/plantillas.svg",
-    precio: 12,
-    archivo: "",     // vacío: ya no se descarga desde aquí
-    enlacePago: ""   // vacío = se paga con tu QR / depósito (datos de PAGO, arriba)
+    id: "planner-de-gastos",
+    titulo: "Planner de Gastos · PDF + Excel",
+    descripcion: "Organiza tu dinero día a día, semana a semana y mes a mes. PDF de 15 páginas para imprimir o usar en tablet, más una plantilla de Excel que calcula todo sola. Incluye rubros de belleza, ropa, colegiaturas, carro, súper y más.",
+    imagen: "img/planner-de-gastos.jpg",
+    precio: 49,
+    archivo: "",     // vacío: el archivo NO está en el blog; lo envías tú al recibir el pago
+    enlacePago: ""   // vacío = se paga con Fri o Banco Industrial (datos de PAGO, arriba)
   }
 ];
