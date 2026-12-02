@@ -30,16 +30,17 @@ const MONEDA = "GTQ";   // cambia a "EUR", "MXN", "ARS", "COP", "CLP", "PEN", "B
    Deja vacío ("") lo que no quieras mostrar. */
 const PAGO = {
   qr: "img/qr-pago.svg",
-  enlace: "https://belappgt.bi.com.gt/qr?type=tm&qrdata=524dd90c4b66ef799d78e357626c640f",  // enlace de transferencia de tu banco
-  banco: "Banco Industrial",
-  titular: "Rocío Sosa",
-  tipoCuenta: "Cuenta monetaria en quetzales",
-  numeroCuenta: "",              // opcional: tu número de cuenta para depósitos
+  enlace: "https://links.app.soyfri.com/7HuTWsFZmp4XbDVwovHpzm",   // tu enlace de cobro de Fri
+  textoBoton: "Pagar con Fri",
+  banco: "Fri (billetera digital)",
+  titular: "",                   // vacío = no se muestra tu nombre
+  tipoCuenta: "",
+  numeroCuenta: "",
   documento: "",
   instagram: "theplottyworks",   // tu usuario de Instagram, sin @
   whatsapp: "",                  // vacío = no se muestra
   correo: "",
-  instrucciones: "Haz el pago y envíame el comprobante por mensaje directo en Instagram. Te mando tu producto en menos de 24 horas."
+  instrucciones: "Haz el pago y envíame el comprobante por mensaje directo en Instagram."
 };
 
 const PRODUCTOS = [

@@ -58,13 +58,13 @@ function abrirPago(id) {
       <p class="modal-producto">${esc(p.titulo)}</p>
       <p class="modal-precio">${formatoPrecio(p.precio)}</p>
       ${PAGO.qr ? `<img class="qr" src="${esc(PAGO.qr)}" alt="Código QR para pagar">` : ""}
-      ${PAGO.enlace ? `<a class="btn btn-banco" href="${esc(PAGO.enlace)}" target="_blank" rel="noopener">Pagar desde mi teléfono</a><p class="nota">Si estás en el celular, toca el botón. Si estás en computadora, escanea el QR.</p>` : ""}
+      ${PAGO.enlace ? `<a class="btn btn-banco" href="${esc(PAGO.enlace)}" target="_blank" rel="noopener">${esc(PAGO.textoBoton || "Pagar desde mi teléfono")}</a><p class="nota">Si estás en el celular, toca el botón. Si estás en computadora, escanea el QR.</p>` : ""}
       <div class="datos">
-        ${fila("Banco", PAGO.banco)}${fila("Titular", PAGO.titular)}${fila("Tipo", PAGO.tipoCuenta)}
+        ${fila("Paga con", PAGO.banco)}${fila("Titular", PAGO.titular)}${fila("Tipo", PAGO.tipoCuenta)}
         ${fila("N° de cuenta", PAGO.numeroCuenta)}${fila("Documento", PAGO.documento)}
       </div>
       <ol class="pasos">
-        <li>Paga <strong>${formatoPrecio(p.precio)}</strong> con el QR, el botón o por transferencia.</li>
+        <li>Paga <strong>${formatoPrecio(p.precio)}</strong> con el QR o el botón.</li>
         <li>Envíame el comprobante.</li>
         <li>Recibes tu producto.</li>
       </ol>
