@@ -73,3 +73,5 @@ button.btn { width: 100%; border: 0; font: inherit; font-weight: 600; cursor: po
 .btn-correo { background: var(--texto); color: #fff; margin-top: 8px; }
 .btn-banco { background: #1f4e8c; color: #fff; margin-top: 14px; }
 .btn-banco + .nota { margin-top: 8px; }
+.btn-instagram { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); color: #fff; margin-top: 8px; }
+.btn-instagram + .nota { margin-top: 8px; }

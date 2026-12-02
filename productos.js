@@ -26,7 +26,7 @@ const MONEDA = "GTQ";   // cambia a "EUR", "MXN", "ARS", "COP", "CLP", "PEN", "B
 /* ---------- TUS DATOS PARA RECIBIR PAGOS (depósito / transferencia / QR) ----------
    Se muestran cuando alguien pulsa "Comprar" en un producto que NO tiene enlacePago.
    - qr: sube la imagen de tu QR a la carpeta /img y pon aquí su nombre.
-   - whatsapp: tu número con código de país, sin "+" ni espacios (ej: 56912345678).
+   - instagram: tu usuario sin @ (ej: "mitienda"). Abre un mensaje directo contigo.
    Deja vacío ("") lo que no quieras mostrar. */
 const PAGO = {
   qr: "img/qr-pago.svg",
@@ -36,9 +36,10 @@ const PAGO = {
   tipoCuenta: "Cuenta monetaria en quetzales",
   numeroCuenta: "",              // opcional: tu número de cuenta para depósitos
   documento: "",
-  whatsapp: "50259013051",       // Guatemala (502) + tu número
+  instagram: "",                 // ← tu usuario de Instagram, sin @
+  whatsapp: "",                  // vacío = no se muestra
   correo: "",
-  instrucciones: "Haz el pago y envíame el comprobante por WhatsApp. Te mando tu producto en menos de 24 horas."
+  instrucciones: "Haz el pago y envíame el comprobante por mensaje directo en Instagram. Te mando tu producto en menos de 24 horas."
 };
 
 const PRODUCTOS = [

@@ -40,6 +40,7 @@ function abrirPago(id) {
   const fila = (k, v) => v ? `<div class="dato"><span>${k}</span><strong>${esc(v)}</strong></div>` : "";
   const msg = `Hola! Acabo de pagar "${p.titulo}" (${formatoPrecio(p.precio)}). Te envío el comprobante.`;
   let contacto = "";
+  if (PAGO.instagram) contacto += `<a class="btn btn-instagram" target="_blank" rel="noopener" href="https://ig.me/m/${encodeURIComponent(PAGO.instagram.replace(/^@/, ""))}">Enviar comprobante por Instagram</a><p class="nota">Mándame la foto del comprobante y el nombre del producto: <strong>${esc(p.titulo)}</strong></p>`;
   if (PAGO.whatsapp) contacto += `<a class="btn btn-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${esc(PAGO.whatsapp)}?text=${encodeURIComponent(msg)}">Enviar comprobante por WhatsApp</a>`;
   if (PAGO.correo) contacto += `<a class="btn btn-correo" href="mailto:${esc(PAGO.correo)}?subject=${encodeURIComponent("Comprobante: " + p.titulo)}&body=${encodeURIComponent(msg)}">Enviar comprobante por correo</a>`;
 
