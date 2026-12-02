@@ -5,10 +5,15 @@
    Para cada producto:
      precio: 0       → GRATIS. Se muestra "Descargar gratis" y se descarga
                        el archivo que está en la carpeta /descargas.
-     precio: 9.99    → DE PAGO. Se muestra "Comprar" y el botón lleva a
-                       "enlacePago" (Gumroad, Hotmart, Stripe, Mercado Pago,
-                       Payhip, Lemon Squeezy...). Esa plataforma cobra y
-                       entrega el archivo al comprador.
+     precio: 9.99    → DE PAGO. Se muestra "Comprar":
+                       · con enlacePago vacío "" → se abre una ventana con tu QR
+                         y datos bancarios (ver PAGO, abajo). El cliente te envía
+                         el comprobante y tú le mandas el archivo.
+                       · con enlacePago (Gumroad, Hotmart, Mercado Pago...) → lleva
+                         a esa plataforma, que cobra y entrega sola.
+
+   ⚠️  Tu repositorio de GitHub es PÚBLICO: NUNCA subas aquí los archivos
+       de pago. Guárdalos en tu teléfono / Google Drive y envíalos tú.
 
    ⚠️  MUY IMPORTANTE al pasar un producto de gratis a de pago:
        BORRA su archivo de la carpeta /descargas. Si lo dejas ahí,
@@ -16,7 +21,24 @@
        (Sube el archivo a tu plataforma de pago en su lugar.)
    ===================================================================== */
 
-const MONEDA = "USD";   // cambia a "EUR", "MXN", "ARS", "COP"...
+const MONEDA = "USD";   // cambia a "EUR", "MXN", "ARS", "COP", "CLP", "PEN", "BOB"...
+
+/* ---------- TUS DATOS PARA RECIBIR PAGOS (depósito / transferencia / QR) ----------
+   Se muestran cuando alguien pulsa "Comprar" en un producto que NO tiene enlacePago.
+   - qr: sube la imagen de tu QR a la carpeta /img y pon aquí su nombre.
+   - whatsapp: tu número con código de país, sin "+" ni espacios (ej: 56912345678).
+   Deja vacío ("") lo que no quieras mostrar. */
+const PAGO = {
+  qr: "img/qr-ejemplo.svg",
+  banco: "Banco Ejemplo",
+  titular: "Tu Nombre",
+  tipoCuenta: "Cuenta de ahorros",
+  numeroCuenta: "0000 0000 0000",
+  documento: "",                 // RUT / DNI / CI / CBU, si tu país lo pide
+  whatsapp: "",                  // ← pon tu número para que te manden el comprobante
+  correo: "",                    // opcional, alternativa al WhatsApp
+  instrucciones: "Haz el pago y envíame el comprobante. Te mando tu producto en menos de 24 horas."
+};
 
 const PRODUCTOS = [
   {
@@ -43,7 +65,7 @@ const PRODUCTOS = [
     descripcion: "20 plantillas editables para posts, historias y portadas.",
     imagen: "img/plantillas.svg",
     precio: 12,
-    archivo: "",   // vacío: ya no se descarga desde aquí
-    enlacePago: "https://tu-tienda.gumroad.com/l/plantillas"   // ← pon tu enlace real
+    archivo: "",     // vacío: ya no se descarga desde aquí
+    enlacePago: ""   // vacío = se paga con tu QR / depósito (datos de PAGO, arriba)
   }
 ];

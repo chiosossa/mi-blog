@@ -1,15 +1,16 @@
 # Mi Blog — guía rápida
 
 ## Qué editar
-- **productos.js** → tus productos (título, descripción, imagen, precio, archivo, enlace de pago).
+- **productos.js** → tus productos y tus datos de pago (QR, banco, WhatsApp).
 - **articulos.js** → tus artículos del blog.
-- Archivos gratis → carpeta **descargas/**. Imágenes → carpeta **img/**.
+- Archivos GRATIS → carpeta **descargas/**. Imágenes y tu QR → carpeta **img/**.
 
-## Pasar un producto de GRATIS a DE PAGO
-1. Sube el archivo a tu plataforma de pago (Gumroad, Hotmart, Payhip, Stripe, Mercado Pago…) y copia el enlace.
-2. En `productos.js` cambia `precio: 0` por el precio, pega el enlace en `enlacePago` y deja `archivo: ""`.
-3. **Borra el archivo de la carpeta `descargas/`** (si no, el enlace antiguo seguiría funcionando).
-4. Vuelve a publicar la web.
+## Cobrar con QR / depósito bancario
+1. Sube la imagen de tu QR a la carpeta `img/` (ej. `img/mi-qr.png`).
+2. En `productos.js`, rellena el bloque `PAGO`: `qr: "img/mi-qr.png"`, banco, titular, cuenta y tu `whatsapp`.
+3. En el producto pon el precio y deja `enlacePago: ""` y `archivo: ""`.
+4. Cuando te llegue un comprobante por WhatsApp, revisa el pago en tu banco y envía el archivo.
 
-## Publicarlo gratis
-Arrastra la carpeta entera a https://app.netlify.com/drop (o usa GitHub Pages / Cloudflare Pages).
+## ⚠️ Importante
+- El repositorio es PÚBLICO: **nunca subas aquí los archivos de pago**. Guárdalos en tu teléfono o Google Drive.
+- Si un producto pasa de gratis a pago, **borra su archivo de `descargas/`**.

@@ -17,6 +17,8 @@ function tarjetaProducto(p) {
     boton = `<a class="btn btn-gratis" href="${esc(p.archivo)}" download>Descargar gratis</a>`;
   } else if (!gratis && p.enlacePago) {
     boton = `<a class="btn btn-pago" href="${esc(p.enlacePago)}" target="_blank" rel="noopener">Comprar · ${formatoPrecio(p.precio)}</a>`;
+  } else if (!gratis) {
+    boton = `<button class="btn btn-pago" onclick="abrirPago('${esc(p.id)}')">Comprar · ${formatoPrecio(p.precio)}</button>`;
   } else {
     boton = `<span class="btn btn-off">Próximamente</span>`;
   }
@@ -31,6 +33,52 @@ function tarjetaProducto(p) {
       </div>
     </article>`;
 }
+
+function abrirPago(id) {
+  const p = PRODUCTOS.find(x => x.id === id);
+  if (!p) return;
+  const fila = (k, v) => v ? `<div class="dato"><span>${k}</span><strong>${esc(v)}</strong></div>` : "";
+  const msg = `Hola! Acabo de pagar "${p.titulo}" (${formatoPrecio(p.precio)}). Te envío el comprobante.`;
+  let contacto = "";
+  if (PAGO.whatsapp) contacto += `<a class="btn btn-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${esc(PAGO.whatsapp)}?text=${encodeURIComponent(msg)}">Enviar comprobante por WhatsApp</a>`;
+  if (PAGO.correo) contacto += `<a class="btn btn-correo" href="mailto:${esc(PAGO.correo)}?subject=${encodeURIComponent("Comprobante: " + p.titulo)}&body=${encodeURIComponent(msg)}">Enviar comprobante por correo</a>`;
+
+  let caja = document.getElementById("modal-pago");
+  if (!caja) {
+    caja = document.createElement("div");
+    caja.id = "modal-pago";
+    caja.className = "modal";
+    caja.addEventListener("click", e => { if (e.target === caja) cerrarPago(); });
+    document.body.appendChild(caja);
+  }
+  caja.innerHTML = `
+    <div class="modal-caja" role="dialog" aria-modal="true">
+      <button class="cerrar" onclick="cerrarPago()" aria-label="Cerrar">×</button>
+      <p class="modal-producto">${esc(p.titulo)}</p>
+      <p class="modal-precio">${formatoPrecio(p.precio)}</p>
+      ${PAGO.qr ? `<img class="qr" src="${esc(PAGO.qr)}" alt="Código QR para pagar">` : ""}
+      <div class="datos">
+        ${fila("Banco", PAGO.banco)}${fila("Titular", PAGO.titular)}${fila("Tipo", PAGO.tipoCuenta)}
+        ${fila("N° de cuenta", PAGO.numeroCuenta)}${fila("Documento", PAGO.documento)}
+      </div>
+      <ol class="pasos">
+        <li>Paga <strong>${formatoPrecio(p.precio)}</strong> escaneando el QR o por transferencia.</li>
+        <li>Envíame el comprobante.</li>
+        <li>Recibes tu producto.</li>
+      </ol>
+      ${PAGO.instrucciones ? `<p class="nota">${esc(PAGO.instrucciones)}</p>` : ""}
+      ${contacto}
+    </div>`;
+  caja.classList.add("abierto");
+  document.body.style.overflow = "hidden";
+}
+
+function cerrarPago() {
+  const caja = document.getElementById("modal-pago");
+  if (caja) caja.classList.remove("abierto");
+  document.body.style.overflow = "";
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarPago(); });
 
 function textoAHtml(txt) {
   const inline = s => esc(s)

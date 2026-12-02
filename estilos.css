@@ -52,3 +52,22 @@ section > .contenedor > h2 { font-family: "Fraunces", Georgia, serif; font-size:
 footer { border-top: 1px solid var(--linea); color: var(--suave); text-align: center; padding: 28px 16px; font-size: .9rem; margin-top: 32px; }
 
 @media (max-width: 520px) { nav a { margin-left: 12px; } .hero { padding: 40px 16px 24px; } }
+
+/* Ventana de pago */
+button.btn { width: 100%; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.modal { position: fixed; inset: 0; background: rgba(30,25,20,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+.modal.abierto { display: flex; }
+.modal-caja { position: relative; background: var(--tarjeta); border-radius: 18px; padding: 28px 22px 22px; width: 100%; max-width: 400px; max-height: 92vh; overflow-y: auto; text-align: center; }
+.cerrar { position: absolute; top: 8px; right: 12px; background: none; border: 0; font-size: 2rem; line-height: 1; color: var(--suave); cursor: pointer; }
+.modal-producto { margin: 0; color: var(--suave); }
+.modal-precio { margin: 2px 0 14px; font-family: "Fraunces", Georgia, serif; font-size: 2rem; font-weight: 600; }
+.qr { width: 200px; max-width: 70%; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--linea); border-radius: 12px; padding: 8px; background: #fff; }
+.datos { text-align: left; margin: 16px 0; border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; }
+.dato { display: flex; justify-content: space-between; gap: 12px; padding: 9px 14px; font-size: .95rem; }
+.dato + .dato { border-top: 1px solid var(--linea); }
+.dato span { color: var(--suave); }
+.dato strong { text-align: right; word-break: break-word; }
+.pasos { text-align: left; padding-left: 22px; margin: 0 0 10px; color: var(--texto); }
+.nota { color: var(--suave); font-size: .9rem; margin: 0 0 16px; }
+.btn-whatsapp { background: #25d366; color: #0b3d1f; margin-top: 8px; }
+.btn-correo { background: var(--texto); color: #fff; margin-top: 8px; }
