@@ -23,20 +23,29 @@
 
 const MONEDA = "GTQ";   // cambia a "EUR", "MXN", "ARS", "COP", "CLP", "PEN", "BOB"...
 
-/* ---------- TUS DATOS PARA RECIBIR PAGOS (depósito / transferencia / QR) ----------
+/* ---------- TUS FORMAS DE PAGO (billetera / banco / QR) ----------
    Se muestran cuando alguien pulsa "Comprar" en un producto que NO tiene enlacePago.
-   - qr: sube la imagen de tu QR a la carpeta /img y pon aquí su nombre.
-   - instagram: tu usuario sin @ (ej: "mitienda"). Abre un mensaje directo contigo.
+   Puedes tener una o varias formas de pago: el cliente elige con pestañas.
+   - qr: imagen en la carpeta /img.     - enlace: tu enlace de cobro.
+   - instagram: tu usuario sin @. Abre un mensaje directo contigo.
    Deja vacío ("") lo que no quieras mostrar. */
 const PAGO = {
-  qr: "img/qr-pago.svg",
-  enlace: "https://links.app.soyfri.com/7HuTWsFZmp4XbDVwovHpzm",   // tu enlace de cobro de Fri
-  textoBoton: "Pagar con Fri",
-  banco: "Fri (billetera digital)",
-  titular: "",                   // vacío = no se muestra tu nombre
-  tipoCuenta: "",
-  numeroCuenta: "",
-  documento: "",
+  metodos: [
+    {
+      nombre: "Fri",
+      qr: "img/qr-fri.svg",
+      enlace: "https://links.app.soyfri.com/7HuTWsFZmp4XbDVwovHpzm",
+      textoBoton: "Pagar con Fri",
+      detalle: "Billetera digital. Funciona con varios bancos de Guatemala."
+    },
+    {
+      nombre: "Banco Industrial",
+      qr: "img/qr-bi.svg",
+      enlace: "https://belappgt.bi.com.gt/qr?type=tm&qrdata=524dd90c4b66ef799d78e357626c640f",
+      textoBoton: "Pagar con Bi en Línea",
+      detalle: "Transferencia a cuenta monetaria en quetzales."
+    }
+  ],
   instagram: "theplottyworks",   // tu usuario de Instagram, sin @
   whatsapp: "",                  // vacío = no se muestra
   correo: "",

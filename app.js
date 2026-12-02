@@ -37,7 +37,6 @@ function tarjetaProducto(p) {
 function abrirPago(id) {
   const p = PRODUCTOS.find(x => x.id === id);
   if (!p) return;
-  const fila = (k, v) => v ? `<div class="dato"><span>${k}</span><strong>${esc(v)}</strong></div>` : "";
   const msg = `Hola! Acabo de pagar "${p.titulo}" (${formatoPrecio(p.precio)}). Te envío el comprobante.`;
   let contacto = "";
   if (PAGO.instagram) contacto += `<a class="btn btn-instagram" target="_blank" rel="noopener" href="https://ig.me/m/${encodeURIComponent(PAGO.instagram.replace(/^@/, ""))}">Enviar comprobante por Instagram</a><p class="nota">Mándame la foto del comprobante y el nombre del producto: <strong>${esc(p.titulo)}</strong></p>`;
@@ -52,19 +51,28 @@ function abrirPago(id) {
     caja.addEventListener("click", e => { if (e.target === caja) cerrarPago(); });
     document.body.appendChild(caja);
   }
+  const metodos = PAGO.metodos || [];
+  const pestanas = metodos.length > 1
+    ? `<div class="pestanas" role="tablist">${metodos.map((m, i) =>
+        `<button role="tab" class="pestana${i === 0 ? " activa" : ""}" onclick="elegirMetodo(${i})">${esc(m.nombre)}</button>`).join("")}</div>`
+    : "";
+  const paneles = metodos.map((m, i) => `
+      <div class="panel-metodo" data-i="${i}" ${i === 0 ? "" : "hidden"}>
+        ${m.qr ? `<img class="qr" src="${esc(m.qr)}" alt="Código QR para pagar con ${esc(m.nombre)}">` : ""}
+        ${m.enlace ? `<a class="btn btn-banco" href="${esc(m.enlace)}" target="_blank" rel="noopener">${esc(m.textoBoton || "Pagar")}</a>` : ""}
+        ${m.detalle ? `<p class="nota">${esc(m.detalle)}</p>` : ""}
+      </div>`).join("");
   caja.innerHTML = `
     <div class="modal-caja" role="dialog" aria-modal="true">
       <button class="cerrar" onclick="cerrarPago()" aria-label="Cerrar">×</button>
       <p class="modal-producto">${esc(p.titulo)}</p>
       <p class="modal-precio">${formatoPrecio(p.precio)}</p>
-      ${PAGO.qr ? `<img class="qr" src="${esc(PAGO.qr)}" alt="Código QR para pagar">` : ""}
-      ${PAGO.enlace ? `<a class="btn btn-banco" href="${esc(PAGO.enlace)}" target="_blank" rel="noopener">${esc(PAGO.textoBoton || "Pagar desde mi teléfono")}</a><p class="nota">Si estás en el celular, toca el botón. Si estás en computadora, escanea el QR.</p>` : ""}
-      <div class="datos">
-        ${fila("Paga con", PAGO.banco)}${fila("Titular", PAGO.titular)}${fila("Tipo", PAGO.tipoCuenta)}
-        ${fila("N° de cuenta", PAGO.numeroCuenta)}${fila("Documento", PAGO.documento)}
-      </div>
+      ${metodos.length > 1 ? `<p class="elige">Elige cómo pagar:</p>` : ""}
+      ${pestanas}
+      ${paneles}
+      <p class="nota">En el celular, toca el botón. En computadora, escanea el QR.</p>
       <ol class="pasos">
-        <li>Paga <strong>${formatoPrecio(p.precio)}</strong> con el QR o el botón.</li>
+        <li>Paga <strong>${formatoPrecio(p.precio)}</strong>.</li>
         <li>Envíame el comprobante.</li>
         <li>Recibes tu producto.</li>
       </ol>
@@ -73,6 +81,11 @@ function abrirPago(id) {
     </div>`;
   caja.classList.add("abierto");
   document.body.style.overflow = "hidden";
+}
+
+function elegirMetodo(i) {
+  document.querySelectorAll("#modal-pago .pestana").forEach((t, j) => t.classList.toggle("activa", j === i));
+  document.querySelectorAll("#modal-pago .panel-metodo").forEach((pn, j) => pn.hidden = j !== i);
 }
 
 function cerrarPago() {
