@@ -1,4 +1,4 @@
-# plottyworks — guía rápida
+# plotty works — guía rápida
 
 ## Qué editar
 - **productos.js** → tus productos y tus datos de pago (QR, banco, WhatsApp).
