@@ -121,6 +121,7 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
     <div class="wheel"><svg id="wh" viewBox="0 0 300 300" role="img" aria-label="Círculo cromático con las prendas del look"></svg>
       <div class="legend"><span>● grande: tu pieza principal</span><span>Centro: neutros (negro, blanco, gris)</span></div></div>
     <div class="look" id="look"></div>
+    <input type="file" accept="image/*" id="selfie" hidden>
   </div>
 </section>
 
@@ -347,7 +348,7 @@ function renderLook(){build();const box=$('#look');
  <p class="small">Proporción de color aproximada en el cuerpo (regla 60-30-10).</p>
  ${p.map(x=>`<div class="row">${thumb(x)}<div><h3>${esc(x.name)}${x===b?'<span class="tag">principal</span>':''}</h3><p>${esc(CN[x.cat]||'')} · ${esc(cname(x.hex))}</p><p>${esc(why(b,x))}</p></div></div>`).join('')}
  ${looks.miss.length?`<div class="miss">Para completar el look te falta: ${looks.miss.map(c=>esc(CN[c].toLowerCase())).join(', ')}.</div>`:''}
- ${L.p.length>1?`<button class="btn" id="shareBtn" data-share="1" style="margin-top:16px;width:100%">Compartir mi look</button><p class="small" id="shareSt" role="status" style="margin:6px 0 0"></p>`:''}
+ ${L.p.length>1?`<div class="bar" style="margin-top:16px"><button class="btn" id="shareFoto" data-share="foto" style="flex:1 1 200px">Compartir con mi foto</button><button class="btn ghost" id="shareBtn" data-share="1" style="flex:1 1 160px">Solo las prendas</button></div><p class="small" id="shareSt" role="status" style="margin:6px 0 0">Tómate una foto en el espejo con este look y arma tu historia.</p>`:''}
  <div class="alts">${looks.length>1?looks.map((l,i)=>`<button class="chip" data-a="${i}" aria-pressed="${i===alt}">Opción ${i+1} · ${Math.round(l.s*100)}%</button>`).join(''):''}</div>
  ${L.p.length>1&&L.s<.55?'<p class="tip">Este estilo no encaja muy bien con lo que tienes. Prueba "Automático" o agrega más prendas.</p>':''}`;
  renderWheel(L.p)}
@@ -384,7 +385,10 @@ function show(v){if(v==='add'&&lleno())v='pro';['mix','closet','add','pro'].forE
 $('#t-mix').onclick=()=>show('mix');$('#t-closet').onclick=()=>show('closet');$('#t-add').onclick=()=>{openEd(null);show('add')};
 $('#rail').onclick=e=>{const t=e.target.closest('[data-id]');if(t){base=t.dataset.id;alt=0;renderRail();renderLook()}};
 $('#styles').onclick=e=>{const t=e.target.closest('[data-s]');if(t){sty=t.dataset.s;alt=0;renderRail();renderLook()}};
-$('#look').onclick=e=>{const t=e.target.closest('[data-a]');if(t){alt=+t.dataset.a;renderLook()}if(e.target.closest('[data-share]'))compartir()};
+$('#look').onclick=e=>{const t=e.target.closest('[data-a]');if(t){alt=+t.dataset.a;renderLook()}const sh=e.target.closest('[data-share]');if(sh){if(sh.dataset.share==='foto')$('#selfie').click();else compartir()}};
+$('#selfie').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);
+ try{const im=await cargar(u);await compartir(L=>historiaFoto(L,im),'#shareFoto','Compartir con mi foto')}
+ catch(_){$('#shareSt').textContent='No se pudo abrir esa foto. Prueba con otra.'}finally{URL.revokeObjectURL(u)}};
 
 /* ---- comparte tu look: imagen 1080x1920 para historias ---- */
 const cargar=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
@@ -426,13 +430,47 @@ async function historia(L){
  c.textAlign='left';c.fillStyle=INK;c.font='600 46px '+SER;c.fillText('plotty closet',W/2-120,1828);
  c.font='400 28px '+SAN;c.fillStyle=MUT;c.fillText('por @theplottyworks',W/2-120,1866);
  return new Promise((ok,no)=>cv2.toBlob(b=>b?ok(b):no(new Error('blob')),'image/png'))}
-function bajar(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mi-look-plotty-closet.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-async function compartir(){const L=looks[alt],b=$('#shareBtn'),st=$('#shareSt');if(!L||!b)return;b.disabled=true;b.textContent='Creando tu imagen…';
- try{const blob=await historia(L),f=new File([blob],'mi-look-plotty-closet.png',{type:'image/png'});
+function bajar(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mi-look-plotty-closet.'+(blob.type==='image/jpeg'?'jpg':'png');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function compartir(hacer=historia,sel='#shareBtn',txt='Solo las prendas'){const L=looks[alt],b=$(sel),st=$('#shareSt');if(!L||!b)return;b.disabled=true;b.textContent='Creando tu imagen…';
+ try{const blob=await hacer(L),ext=blob.type==='image/jpeg'?'jpg':'png',f=new File([blob],'mi-look-plotty-closet.'+ext,{type:blob.type});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Mi look armado con Plotty Closet ✨ @theplottyworks'});st.textContent=''}catch(e){if(e&&e.name==='AbortError')st.textContent='';else{bajar(blob);st.textContent='Imagen guardada en tus descargas. Súbela a tu historia.'}}}
   else{bajar(blob);st.textContent='Imagen guardada en tus descargas. Súbela a tu historia.'}}
  catch(_){st.textContent='No se pudo crear la imagen. Intenta otra vez.'}
- b.disabled=false;b.textContent='Compartir mi look'}
+ b.disabled=false;b.textContent=txt}
+
+/* historia con la foto de ella usando el look */
+async function prenda(c,it,x,y,T,principal){
+ c.save();c.shadowColor='rgba(43,38,34,.16)';c.shadowBlur=20;c.shadowOffsetY=8;rr(c,x,y,T,T,28);c.fillStyle='#fff';c.fill();c.restore();
+ c.save();rr(c,x,y,T,T,28);c.clip();const src=safeSrc(it.img);let ok=false;
+ if(src){try{const im=await cargar(src),k=Math.max(T/im.width,T/im.height),w=im.width*k,h=im.height*k;c.drawImage(im,x+(T-w)/2,y+(T-h)/2,w,h);ok=true}catch(_){}}
+ if(!ok){c.fillStyle='#f3ede6';c.fillRect(x,y,T,T);c.translate(x+T*.11,y+T*.11);c.scale(T*.78/100,T*.78/100);const pa=new Path2D(ICON[it.cat]||ICON.acc);c.fillStyle=okHex(it.hex);c.fill(pa,'evenodd');c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=1.5;c.stroke(pa)}
+ c.restore();const d=Math.max(12,T*.07);
+ c.beginPath();c.arc(x+T-d*1.8,y+T-d*1.8,d,0,Math.PI*2);c.fillStyle=okHex(it.hex);c.fill();c.lineWidth=5;c.strokeStyle='#fff';c.stroke();
+ if(principal){c.beginPath();c.arc(x+d*1.8,y+d*1.8,d*.8,0,Math.PI*2);c.fillStyle='#c2573a';c.fill()}}
+async function historiaFoto(L,foto){
+ try{await Promise.all([document.fonts.load('700 72px Fraunces'),document.fonts.load('600 34px Inter')])}catch(_){}
+ const W=1080,H=1920,cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const c=cv2.getContext('2d');
+ const SER='Fraunces, Georgia, serif',SAN='Inter, system-ui, sans-serif',INK='#2b2622',MUT='#6f665e';
+ c.fillStyle='#fbf8f4';c.fillRect(0,0,W,H);
+ c.textAlign='left';c.fillStyle=INK;c.font='700 76px '+SER;c.fillText('Mi look de hoy',60,126);
+ const est=STY.find(x=>x[0]===sty)[1];c.font='600 32px '+SAN;c.fillStyle=MUT;c.fillText(`Estilo ${est.toLowerCase()} · ${Math.round(L.s*100)}% armonía`,62,178);
+ /* foto grande */
+ const fx=60,fy=220,fw=680,fh=1400;
+ c.save();c.shadowColor='rgba(43,38,34,.22)';c.shadowBlur=36;c.shadowOffsetY=14;rr(c,fx,fy,fw,fh,48);c.fillStyle='#ddd';c.fill();c.restore();
+ c.save();rr(c,fx,fy,fw,fh,48);c.clip();const k=Math.max(fw/foto.width,fh/foto.height),w=foto.width*k,h=foto.height*k;
+ c.drawImage(foto,fx+(fw-w)/2,fy+(fh-h)*.35,w,h);c.restore();
+ /* columna de prendas */
+ const p=[...L.p].sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)),n=p.length,G=24,cx=772,cw=W-60-cx;
+ const T=Math.floor(Math.min(cw,(fh-(n-1)*G)/n)),ty=fy+(fh-(n*T+(n-1)*G))/2;
+ for(let i=0;i<n;i++)await prenda(c,p[i],cx+(cw-T)/2,ty+i*(T+G),T,p[i]===L.p[0]);
+ /* paleta */
+ const tot=p.reduce((t,x)=>t+(W_[x.cat]||8),0);let px=60;const pw=W-120;
+ c.save();rr(c,60,1666,pw,36,18);c.clip();p.forEach(x=>{const w2=pw*(W_[x.cat]||8)/tot;c.fillStyle=okHex(x.hex);c.fillRect(px,1666,w2+1,36);px+=w2});c.restore();
+ /* pie */
+ try{const ic=await cargar('icon-192.png');c.save();rr(c,W/2-210,1762,72,72,18);c.clip();c.drawImage(ic,W/2-210,1762,72,72);c.restore()}catch(_){}
+ c.textAlign='left';c.fillStyle=INK;c.font='600 46px '+SER;c.fillText('plotty closet',W/2-120,1810);
+ c.font='400 28px '+SAN;c.fillStyle=MUT;c.fillText('por @theplottyworks',W/2-120,1848);
+ return new Promise((ok,no)=>cv2.toBlob(b=>b?ok(b):no(new Error('blob')),'image/jpeg',.9))}
 $('#closet').onclick=e=>{const m=e.target.closest('[data-mix]'),d=e.target.closest('[data-ed]');
  if(m){base=m.dataset.mix;alt=0;renderRail();renderLook();show('mix')}if(d){openEd(byId(d.dataset.ed));show('add')}};
 $('#plan').onclick=e=>{if(e.target.closest('#goPro'))show('pro')};
