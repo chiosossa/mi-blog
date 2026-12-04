@@ -30,6 +30,7 @@ function tarjetaProducto(p) {
         <h3>${esc(p.titulo)}</h3>
         <p>${esc(p.descripcion)}</p>
         ${boton}
+        ${p.enlacePrueba ? `<a class="btn btn-prueba" href="${esc(p.enlacePrueba)}">Probar gratis</a>` : ""}
       </div>
     </article>`;
 }

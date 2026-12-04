@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plotty Closet</title>
+<meta name="description" content="Plotty Closet: fotografía tu ropa y combínala según el círculo cromático. Por plotty works.">
+<meta name="theme-color" content="#2b2622">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plotty Closet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido y moderno, la voz de plotty works.
+   IDEA: un lookbook que se arma sobre el círculo cromático.
+   PICTURE: la rueda de color con tus prendas como puntos + el look armado al lado.
+   COLOUR and TYPE: la marca plotty works: fondo crema, tinta café oscuro, acento terracota. Fraunces + Inter.
+   LAYOUT: pestañas arriba; Combinar = elegir pieza, estilo, resultado (rueda | look). */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#1c1815);--ink:light-dark(#2b2622,#f5efe8);--mut:light-dark(#6f665e,#b3a99f);--line:light-dark(#e8e0d6,#3a332d);--card:light-dark(#ffffff,#26211d);--acc:#c2573a;--accInk:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}.btn:focus-visible,.chip:focus-visible,.it:focus-visible,.tab:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:default}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.small{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.hd{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:12px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:22px}
+.logo i{width:26px;height:26px;border-radius:50%;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red);display:block}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:transparent;font-weight:700;cursor:pointer;color:var(--mut)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#note{display:none;padding:10px 14px;border-radius:12px;background:var(--card);font-size:14px;margin-top:14px}
+#note.on{display:block}
+</style>
+<header><div class="wrap hd">
+  <div class="logo"><i></i>plotty closet</div>
+  <nav>
+    <button class="tab" id="t-mix" aria-selected="true">Combinar</button>
+    <button class="tab" id="t-closet" aria-selected="false">Mi armario <span id="cnt"></span></button>
+    <button class="tab" id="t-add" aria-selected="false">+ Agregar</button>
+  </nav>
+</div></header>
+
+<style>
+.view{padding-block:22px 64px}
+.ttl{font-size:clamp(30px,5vw,46px);margin-bottom:6px}
+.lead{color:var(--mut);margin:0 0 18px;max-width:62ch}
+.step{font-weight:700;font-size:13px;color:var(--mut);margin:18px 0 8px}
+.rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.it{flex:none;width:104px;scroll-snap-align:start;border:2px solid transparent;border-radius:16px;background:var(--card);padding:6px;cursor:pointer;text-align:left}
+.it[aria-pressed=true]{border-color:var(--acc)}
+.th{aspect-ratio:1;border-radius:11px;overflow:hidden;background:light-dark(#f3ede6,#2e2823);display:grid;place-items:center;position:relative}
+.th img{width:100%;height:100%;object-fit:cover}.th svg{width:78%;height:78%}
+.th b{position:absolute;right:5px;bottom:5px;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+.it span{display:block;font-size:13px;font-weight:600;line-height:1.25;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+#sdesc{margin:10px 0 0;color:var(--mut);font-size:15px}
+</style>
+<main>
+<section class="view wrap" id="v-mix">
+  <h1 class="ttl">¿Qué te pones hoy?</h1>
+  <p class="lead">Elige una prenda y la app busca en tu armario las piezas que mejor la acompañan, según el círculo cromático y el estilo que prefieras.</p>
+  <div id="note"></div>
+  <p class="step">1 · Elige la pieza principal</p>
+  <div class="rail" id="rail"></div>
+  <p class="step">2 · Estilo</p>
+  <div class="chips" id="styles"></div>
+  <p id="sdesc"></p>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(18px,3vw,40px);margin-top:26px;align-items:start}
+.wheel{background:var(--card);border-radius:24px;padding:14px;position:relative}
+.wheel svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);padding:4px 6px 2px}
+.look{border:1.5px solid var(--ink);border-radius:24px;padding:clamp(16px,2.4vw,26px)}
+.lh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lh h2{font-size:clamp(24px,3vw,32px)}
+.score{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(30px,4vw,44px);white-space:nowrap}
+.score small{font-family:Inter;font-size:13px;font-weight:600;color:var(--mut);display:block;text-align:right}
+.pal{display:flex;height:22px;border-radius:999px;overflow:hidden;margin:14px 0 6px;box-shadow:inset 0 0 0 1px #0002}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row .th{border-radius:12px}
+.row h3{font-family:Inter;font-size:16px;font-weight:700}
+.row p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--acc);color:var(--accInk);margin-left:6px;vertical-align:2px}
+.alts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.miss{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:12px;background:var(--card)}
+.tip{margin:14px 0 0;font-size:14px;color:var(--mut)}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}.wheel{max-width:420px;margin:0 auto;width:100%}}
+</style>
+  <div class="res">
+    <div class="wheel"><svg id="wh" viewBox="0 0 300 300" role="img" aria-label="Círculo cromático con las prendas del look"></svg>
+      <div class="legend"><span>● grande: tu pieza principal</span><span>Centro: neutros (negro, blanco, gris)</span></div></div>
+    <div class="look" id="look"></div>
+  </div>
+</section>
+
+<style>
+.grp{margin-top:22px}.grp h2{font-size:22px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cd{background:var(--card);border-radius:18px;padding:8px}
+.cd .th{border-radius:12px}
+.cd h3{font-family:Inter;font-size:15px;font-weight:700;margin:8px 4px 2px}
+.cd .acts{display:flex;gap:6px;margin-top:8px}.cd .acts .btn{flex:1;min-height:40px;padding:0 10px;font-size:14px}
+.empty{padding:28px;border:1.5px dashed var(--line);border-radius:18px;color:var(--mut);margin-top:18px}
+</style>
+<section class="view wrap" id="v-closet" hidden>
+  <h1 class="ttl">Mi armario</h1>
+  <div id="plan"></div>
+  <p class="lead" id="closetLead">Todas tus prendas, ordenadas por tipo. Toca una para editarla o combinarla.</p>
+  <div id="closet"></div>
+  <div class="grp">
+    <h2>Respaldo</h2>
+    <p class="small" style="max-width:62ch">Tus fotos se guardan solo en este teléfono, en este navegador. Descarga un respaldo de vez en cuando; con él puedes recuperar tu armario o pasarlo a otro teléfono.</p>
+    <div class="bar">
+      <button class="btn ghost" id="exp">Descargar respaldo</button>
+      <label class="btn ghost">Restaurar respaldo<input type="file" accept=".json,application/json" id="imp" hidden></label>
+    </div>
+    <p class="small" id="bst" role="status"></p>
+  </div>
+</section>
+
+<style>
+.ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);margin-top:18px}
+.prev{background:var(--card);border-radius:20px;padding:10px;text-align:center}
+#cv{max-width:100%;max-height:60vh;border-radius:14px;cursor:crosshair;touch-action:manipulation}
+.fld{margin-bottom:16px}.fld label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.txt{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
+.colr{display:flex;align-items:center;gap:12px}
+.colr input{width:56px;height:44px;border:0;padding:0;background:none;cursor:pointer}
+#cname{font-weight:700}
+.pick{display:flex;gap:10px;flex-wrap:wrap}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+#st{margin-top:10px;font-size:14px;min-height:1.4em}
+#del.warn{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:700px){.ed{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view wrap" id="v-add" hidden>
+  <h1 class="ttl" id="addT">Agregar prenda</h1>
+  <p class="lead">Toma la foto sobre un fondo liso y con buena luz: la app detecta el color sola. Una prenda por foto.</p>
+  <div class="pick">
+    <label class="btn">Tomar foto<input type="file" accept="image/*" capture="environment" id="fCam" hidden></label>
+    <label class="btn ghost">Elegir de la galería<input type="file" accept="image/*" id="fGal" hidden></label>
+  </div>
+  <div class="ed" id="editor" hidden>
+    <div class="prev"><canvas id="cv"></canvas><p class="small">Toca la prenda en la foto para tomar su color exacto.</p></div>
+    <form id="frm">
+      <div class="fld"><label>Tipo de prenda</label><div class="chips" id="cats"></div></div>
+      <div class="fld"><label for="col">Color principal</label><div class="colr"><input type="color" id="col" value="#888888"><span id="cname"></span></div></div>
+      <div class="fld"><label for="nm">Nombre</label><input class="txt" id="nm" maxlength="40" placeholder="Ej. Camisa amarilla de lino"></div>
+      <div class="bar">
+        <button class="btn" type="submit" id="save">Guardar en mi armario</button>
+        <button class="btn ghost" type="button" id="cancel">Cancelar</button>
+        <button class="btn ghost" type="button" id="del" hidden>Eliminar</button>
+      </div>
+      <p id="st" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+.pro{max-width:640px;margin-top:8px;border:1.5px solid var(--ink);border-radius:24px;padding:clamp(18px,3vw,30px);background:var(--card)}
+.price{font-family:Fraunces,Georgia,serif;font-size:clamp(40px,7vw,56px);font-weight:700;line-height:1;color:var(--acc)}
+.price small{font-family:Inter;font-size:15px;color:var(--mut);font-weight:600;margin-left:8px}
+.pro ol{padding-left:1.2em;margin:16px 0}.pro li{margin-bottom:6px}
+.code{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.code .txt{flex:1 1 220px;text-transform:uppercase;letter-spacing:.04em}
+#pst{margin-top:10px;font-size:14px;min-height:1.4em}
+.plan{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;padding:8px 8px 8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);margin-bottom:6px}
+.plan button{min-height:36px;padding:0 14px;font-size:14px}
+</style>
+<section class="view wrap" id="v-pro" hidden>
+  <h1 class="ttl">Desbloquea Plotty Closet</h1>
+  <p class="lead" id="proLead">Ya usaste tus 8 prendas gratis. Con un solo pago guardas prendas ilimitadas y sigues combinando todo tu armario.</p>
+  <div class="pro">
+    <div class="price">Q69<small>pago único</small></div>
+    <ol>
+      <li>Compra <strong>Plotty Closet</strong> en la tienda de plotty works (Fri o Banco Industrial).</li>
+      <li>Envía tu comprobante por mensaje directo a <strong>@theplottyworks</strong> en Instagram.</li>
+      <li>Recibes tu código. Escríbelo aquí abajo y listo.</li>
+    </ol>
+    <a class="btn" id="buy" href="../index.html#plotty-closet" target="_blank" rel="noopener">Comprar por Q69</a>
+    <form class="code" id="cfrm">
+      <label for="cin" class="small" style="flex-basis:100%">¿Ya tienes tu código?</label>
+      <input class="txt" id="cin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PLOTTY-XXXX-XXXX" maxlength="24">
+      <button class="btn ghost" type="submit">Activar</button>
+    </form>
+    <p id="pst" role="status"></p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const CATS=[['top','Camisa / blusa','Camisa'],['bottom','Pantalón / falda','Pantalón'],['shoes','Zapatos','Zapatos'],['hat','Sombrero / gorra','Sombrero'],['outer','Chaqueta','Chaqueta'],['dress','Vestido','Vestido'],['acc','Accesorio / bolso','Accesorio']];
+const CN={},SH={};CATS.forEach(c=>{CN[c[0]]=c[1];SH[c[0]]=c[2]});
+const ORDER=['hat','outer','top','dress','bottom','shoes','acc'];
+const W={hat:8,outer:22,top:32,dress:58,bottom:30,shoes:10,acc:6};
+const STY=[['auto','Automático','Busca la armonía más fuerte para tu pieza: la opción segura y bonita.'],
+['min','Minimalista','Tu pieza manda y el resto son neutros y tonos tierra: limpio, sobrio, atemporal.'],
+['clash','Clash fashion','Choque de colores intensos y opuestos a propósito. Atrevido, editorial.'],
+['comp','Complementario','Colores opuestos en el círculo (amarillo con azul, rojo con verde): contraste equilibrado.'],
+['ana','Análogo','Colores vecinos en el círculo (amarillo, naranja, tierra): armonía suave.'],
+['mono','Monocromático','Un solo tono en distintas intensidades. Elegante y alargador.'],
+['tri','Triádico','Tres colores repartidos en el círculo: vibrante pero balanceado.']];
+const ICON={top:'M30 18 42 12Q50 21 58 12L70 18 88 34 78 46 70 40V88H30V40L22 46 12 34Z',bottom:'M30 10H70L76 90H56L50 42 44 90H24Z',shoes:'M12 74V64Q14 50 28 50L44 53Q58 61 78 62Q90 64 89 74Z',hat:'M30 54Q30 26 50 26Q70 26 70 54ZM10 58Q50 48 90 58Q50 68 10 58Z',outer:'M28 14 42 10 50 30 58 10 72 14 90 40 80 50 74 44V90H54L50 34 46 90H26V44L20 50 10 40Z',dress:'M40 10H60L58 30 78 88H22L42 30Z',acc:'M24 42H76L70 86H30ZM38 42Q38 22 50 22Q62 22 62 42H57Q57 28 50 28Q43 28 43 42Z'};
+const DEMO=[['hat','Sombrero de paja','#cdb68a'],['top','Camisa amarilla','#f2c230'],['top','Camisa corinto','#7b1e2e'],['shoes','Zapatos negros','#1c1c1e'],['shoes','Zapatos beige','#d9c3a0'],['shoes','Zapatos café','#6b4226'],['bottom','Jeans azul','#2f4e7e'],['bottom','Jeans lavado','#8fa8c4']].map((d,i)=>({id:'demo'+i,cat:d[0],name:d[1],hex:d[2],demo:1}));
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okHex=h=>/^#[0-9a-f]{6}$/i.test(h)?h:'#888888';
+const safeSrc=s=>typeof s==='string'&&(s.startsWith('blob:')||s.startsWith('data:image/'))?s:'';
+const clamp=v=>Math.max(0,Math.min(1,v));
+let items=[],base='demo1',sty='auto',alt=0,looks=[];
+
+/* ---- plan gratis (8 prendas) y desbloqueo con código ---- */
+const LIMITE=8,KEY='plotty-closet-pro';
+const CODIGOS=new Set(["47008e36ca222736e96945b2", "0189608ef30fec46ba003bf7", "6191265cb4761235aff81386", "28edd60c4779cb71e77c533d", "4545098fb757eaea67136749", "4a2163c42793a4b9f34941ed", "b3bc5058b1eaacaa3b2a2635", "8603307f6545c9a017cab3bc", "3b035b0f647eb1c718705f5b", "fb397d41661f494545b96661", "3f87aec27bd3c264fbf67a65", "e7e7b1fbce4fcab75286538a", "9ffce8bc43a2ba5e4edb1df0", "e342a66d0f72c6f01feab1be", "7d8d97abe9528d58145e07a3", "4837d27297b0f20702b56109", "0362866d1d6e7c9f46b7946f", "9b894bd72e54f934ae5e62e1", "717c581ea980fa52ef9be813", "38d6cadfbe83ce4f9dc138a8", "0e2ec8cf6c68d0b187c09909", "4eb8cd73b90fbeccd9031ae1", "6a24f353b58087a5ca069422", "a7b50efec6cb8a4b62b6746a", "8fd30660d732836f67fc66fe", "e49a19d897d0d6996ee81111", "ada29a3b94b1e7ea7b055dca", "63393a5ad96c926b73301af8", "dfc7f14a7d5661edb46e2716", "9f0cc9f0fb6c4383cd5ad7c6", "81cb2d60d9b5b95fd8b33216", "1c31dc8a8a3d4766c4520898", "92526b5ae0b622ea9ae1346c", "97e1883f22c4737c301cc39d", "358d3ba2df647f37d1d64cb8", "55f79c355d65db197e15cc14", "70fdab8d0ceaf29aff8d57d9", "648a05ee1649921f2a5c0346", "be7237f69e1b95d0d11d200a", "e808ad4fe46497aff7e9afac", "83faf569ec100972cd4746a9", "1d8d9b6cc92455c3eedb1732", "25fef36f6573bc4e6fbc009e", "040ca88e353ede2c24693ae8", "ea02c5c31c3f04673cbabb59", "53510ff493299e52d442d704", "8946bab796966e53b33b96fb", "4422889dcc7c6c44b5d3199f", "13204d7933fa96982c100db2", "5b66bbaca86cb925eee4056b", "e5019401f32c975405ca4757", "f7aac7d3a3002de78b4fe9c7", "043d3f40cddfb9d236a0116c", "f115912e7503338f1b1f0a2e", "8bb3a54bb99f9849a1d5ad9b", "47ae1dfe36bfcaf5f22bf9c3", "65322a8a89f91781c448244d", "d4e8cb0cd1264f8ec4683fa8", "8f439bdf1969e80e06947b43", "6f30b016ebf900b7963fad0c", "79117a3e4114f412b16bb1d8", "26eb92803cef61884a4127dc", "13fb4499267590845f4bea8d", "ca84912a662090b54e966d0e", "b302ab55a4cde836a6000bbd", "d0453b7b9e73aab906f640d3", "574c3faac090ce85a219b684", "e48b9f8f9bc4c65da8203337", "7c0f3d700663b3532af52bb2", "218aef19e11ef2740e6663c5", "7ae2484708ce719f67cca8eb", "fb0ce42aed8e80529edc66d3", "a4bc8b5bb4d27902475cac42", "ebd38c3e932859f5981e873e", "acaca61aabae548743f32825", "fb64aa26dc36bab9a3cfc075", "9f10563bb91dd3d3f446990b", "e84b89b0793f1b904b052280", "a9410ae500dd96bb3559b972", "6d502b0b6706c1a20e9d1fee", "b43bdbea551b2b3854e4ae28", "68e048be872264c345cc2add", "72fa382d7c085e564479db81", "6fe521737f471e28b4507931", "3a0863d4edc127ecf9d3010b", "13eddfbcb5a266c670f19c94", "951ba2c2329348109bff0b0d", "2ef681d41aa7704ec6a4d713", "ee5052da363fbc84f9461430", "c9ab5f36b30038aedda677a2", "e1ea6c5e2502c15fdd40d118", "2f8e8ee82dbc244ba0294bc7", "6a64f9a668bfa3848bc01ba8", "3dcae96a1d0c4d5e1a0546f7", "725236ccce24b030863337d0", "6d083def8e54e1d51dd6147d", "3c63087db02b6df2082c96e2", "79f956f32187e45f1d975780", "7bd308b8b1876a3369db9f17", "34edfb64336c83e5eba38c5f"]);
+let pro=false;try{pro=localStorage.getItem(KEY)==='1'}catch(_){}
+const lleno=()=>!pro&&items.length>=LIMITE;
+async function huella(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24)}
+
+/* ---- almacenamiento local (IndexedDB): cada persona guarda su armario en su propio teléfono ---- */
+const STORE='prendas';let idb=null;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('plotty-closet',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function tx(mode,fn){return new Promise((res,rej)=>{const t=idb.transaction(STORE,mode),q=fn(t.objectStore(STORE));
+ t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+function toItem(r){return{id:String(r.id),cat:CN[r.cat]?r.cat:'acc',hex:okHex(r.hex),name:String(r.name||'Prenda').slice(0,40),t:+r.t||0,photo:r.photo instanceof Blob?r.photo:null,img:r.photo instanceof Blob?URL.createObjectURL(r.photo):''}}
+const toRec=i=>({id:i.id,cat:i.cat,hex:i.hex,name:i.name,t:i.t,photo:i.photo||null});
+
+function hsl(hex){hex=okHex(hex);let r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
+ const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
+ if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}
+ return{h,s,l}}
+const hd=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
+function kind({h,s,l}){if(s<.14||l<.12||l>.93)return'neutro';
+ if(h>=15&&h<=50&&(s<.5||l<.38)&&l<.85)return'tierra';
+ if(h>=195&&h<=232&&s<.6&&l>.2&&l<.75)return'denim';return'color'}
+function cname(hex){const{h,s,l}=hsl(hex);
+ if(l<.13)return'negro';if(l>.92&&s<.35)return'blanco';if(s<.12)return l>.6?'gris claro':'gris';
+ if(h>=15&&h<=50&&s<.6)return l<.38?'café':l>.7?'beige':'camel';
+ if(h>=195&&h<=232&&s<.6)return l>.55?'mezclilla lavada':'mezclilla';
+ let n=[[10,'rojo'],[40,'naranja'],[68,'amarillo'],[160,'verde'],[195,'turquesa'],[250,'azul'],[285,'morado'],[330,'rosado'],[361,'rojo']].find(x=>h<x[0])[1];
+ if(n==='rojo'&&l<.38)n='corinto';if(n==='azul'&&l<.3)n='azul marino';if(n==='verde'&&l<.3)n='verde oliva';if(n==='rosado'&&l<.38)n='vino';if(n==='naranja'&&l<.4)n='café rojizo';
+ return n}
+
+function pair(a,b,st){const A=hsl(a.hex),B=hsl(b.hex),ka=kind(A),kb=kind(B),d=hd(A.h,B.h);
+ const nA=ka==='neutro',nB=kb==='neutro';
+ if(nA||nB){let v=nA&&nB?(Math.abs(A.l-B.l)<.1?.62:.82):.8;
+  if(st==='min')v=nA&&nB?v+.15:(ka==='color'||kb==='color'?.78:.92);
+  else if(st==='clash')v=nA&&nB?.3:.55;else if(st==='mono')v=nA&&nB?.8:.6;
+  const o=nA?B:A,n=nA?A:B;if(!(nA&&nB)&&kind(o)==='tierra'&&n.l<.15&&o.l<.35)v-=.15;
+  return clamp(v)}
+ const comp=1-Math.min(1,Math.abs(d-180)/45),ana=d>8?1-Math.min(1,Math.abs(d-30)/30):0,tri=1-Math.min(1,Math.abs(d-120)/30),mono=d<18?.7+.3*Math.min(1,Math.abs(A.l-B.l)/.3):0;
+ const sat=x=>x.s>.45&&x.l>.2&&x.l<.85;let c;
+ switch(st){case'comp':c=comp;break;case'ana':c=Math.max(ana,mono*.7);break;case'tri':c=tri;break;case'mono':c=mono;break;
+  case'min':c=mono?mono*.75:.15;break;case'clash':c=sat(A)&&sat(B)?Math.max(.4,comp,tri,d>=60?.95:0):.35;break;
+  default:c=Math.max(comp,ana,tri,mono)*.95}
+ if(ka!=='color'||kb!=='color')c=Math.max(c*.95,st==='min'?.88:st==='clash'?.45:.72);
+ return clamp(c)}
+
+function why(b,x){if(x===b)return'Tu pieza principal';const A=hsl(b.hex),B=hsl(x.hex),ka=kind(A),kb=kind(B),d=hd(A.h,B.h),bn=cname(b.hex);
+ if(kb==='neutro')return'Neutro: deja que el '+bn+' sea el protagonista';
+ if(ka==='neutro')return'Pone el color sobre tu base neutra';
+ if(d<18)return'Mismo tono que el '+bn+', otra intensidad (monocromático)';
+ if(d<=50)return'Vecino del '+bn+' en el círculo (análogos): transición suave';
+ if(d>=150)return'Opuesto al '+bn+' en el círculo (complementarios): contraste que equilibra';
+ if(d>=100&&d<=140)return'A un tercio del círculo (triádico): energía con balance';
+ if(kb!=='color')return'Tono '+(kb==='tierra'?'tierra':'mezclilla')+' que funciona casi como neutro';
+ return'Contraste atrevido entre colores: puro clash'}
+
+const all=()=>items.length?items:DEMO;
+const byId=id=>all().find(i=>i.id===id);
+
+function build(){const L=all(),b=byId(base)||L.find(i=>i.cat==='top')||L[0];if(!b){looks=[];return}base=b.id;
+ const req=b.cat==='dress'?['shoes']:['top','bottom','shoes'].filter(c=>c!==b.cat);
+ const opt=['hat','outer','acc'].filter(c=>c!==b.cat);
+ const top=(c,n)=>L.filter(i=>i.cat===c&&i.id!==b.id).map(i=>[i,pair(b,i,sty)]).sort((x,y)=>y[1]-x[1]).slice(0,n).map(x=>x[0]);
+ const slots=[],miss=[];
+ req.forEach(c=>{const t=top(c,4);if(t.length)slots.push(t);else miss.push(c)});
+ opt.forEach(c=>{const t=top(c,3).filter(i=>pair(b,i,sty)>=.7);if(t.length)slots.push([null,...t])});
+ let combos=[[b]];slots.forEach(s=>{const n=[];combos.forEach(c=>s.forEach(i=>n.push(i?[...c,i]:c)));combos=n});
+ looks=combos.map(p=>{let t=0,k=0;for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){t+=pair(p[i],p[j],sty)*(i===0?1.5:1);k+=i===0?1.5:1}
+  let s=k?t/k:.5;const cols=p.filter(x=>kind(hsl(x.hex))==='color').length;
+  s+=p.filter(x=>x!==b&&!req.includes(x.cat)&&pair(b,x,sty)>.72).length*.03;
+  if(sty==='min')s+=.08*(1-cols/p.length)-(cols>1?.12*(cols-1):0);
+  else if(sty==='clash')s+=cols>=2?.08:-.15;else if(cols>3)s-=.1;
+  return{p,s:clamp(s)}}).sort((x,y)=>y.s-x.s).slice(0,3);
+ looks.miss=miss;if(alt>=looks.length)alt=0}
+
+function thumb(it){const src=safeSrc(it.img);
+ return `<div class="th">${src?`<img src="${esc(src)}" alt="">`:`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${ICON[it.cat]||ICON.acc}" fill="${okHex(it.hex)}" stroke="#0003" stroke-width="1.5" fill-rule="evenodd"/></svg>`}<b style="background:${okHex(it.hex)}"></b></div>`}
+
+function renderRail(){const L=[...all()].sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat));
+ $('#rail').innerHTML=L.map(i=>`<button class="it" data-id="${esc(i.id)}" aria-pressed="${i.id===base}">${thumb(i)}<span>${esc(i.name)}</span></button>`).join('');
+ $('#styles').innerHTML=STY.map(s=>`<button class="chip" data-s="${s[0]}" aria-pressed="${s[0]===sty}">${s[1]}</button>`).join('');
+ $('#sdesc').textContent=STY.find(s=>s[0]===sty)[2]}
+
+function renderWheel(p){const sv=$('#wh');if(!p){sv.innerHTML='';return}
+ const pt=(a,r)=>[150+r*Math.sin(a*Math.PI/180),150-r*Math.cos(a*Math.PI/180)];let g='';
+ for(let i=0;i<24;i++){const a=i*15-7.5,b=a+15,[x1,y1]=pt(a,142),[x2,y2]=pt(b,142),[x3,y3]=pt(b,74),[x4,y4]=pt(a,74);
+  g+=`<path d="M${x1} ${y1}A142 142 0 0 1 ${x2} ${y2}L${x3} ${y3}A74 74 0 0 0 ${x4} ${y4}Z" fill="hsl(${i*15} 78% 56%)" opacity=".9"/>`}
+ g+=`<circle cx="150" cy="150" r="72" fill="var(--bg)"/><circle cx="150" cy="150" r="70" fill="none" stroke="var(--line)"/>`;
+ const N=p.filter(x=>kind(hsl(x.hex))==='neutro');
+ const pos=p.map(x=>{const c=hsl(x.hex);if(kind(c)==='neutro'){const k=N.indexOf(x);return N.length===1?[150,150]:pt(k*360/N.length+20,34)}return pt(c.h,80+56*Math.min(1,c.s))});
+ pos.forEach((q,i)=>{if(i)g+=`<line x1="${pos[0][0]}" y1="${pos[0][1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/>`});
+ pos.forEach((q,i)=>{g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${i?13:19}" fill="${okHex(p[i].hex)}" stroke="#fff" stroke-width="3"/><circle cx="${q[0]}" cy="${q[1]}" r="${i?14.5:20.5}" fill="none" stroke="#0004"/>`});
+ g+=`<text x="150" y="${N.length?190:154}" text-anchor="middle" font-size="11" fill="var(--mut)" font-family="Inter">neutros</text>`;
+ sv.innerHTML=g}
+
+function renderLook(){build();const box=$('#look');
+ if(!looks.length){box.innerHTML='<p>Agrega prendas para empezar a combinar.</p>';renderWheel(null);return}
+ const L=looks[alt],b=L.p[0],p=[...L.p].sort((x,y)=>ORDER.indexOf(x.cat)-ORDER.indexOf(y.cat));
+ const tot=p.reduce((t,x)=>t+(W[x.cat]||8),0);
+ box.innerHTML=`<div class="lh"><h2>Tu look ${looks.length>1?alt+1:''}</h2>${L.p.length>1?`<div class="score">${Math.round(L.s*100)}%<small>armonía</small></div>`:''}</div>
+ <div class="pal" aria-hidden="true">${p.map(x=>`<i style="flex:${W[x.cat]||8};background:${okHex(x.hex)}"></i>`).join('')}</div>
+ <p class="small">Proporción de color aproximada en el cuerpo (regla 60-30-10).</p>
+ ${p.map(x=>`<div class="row">${thumb(x)}<div><h3>${esc(x.name)}${x===b?'<span class="tag">principal</span>':''}</h3><p>${esc(CN[x.cat]||'')} · ${esc(cname(x.hex))}</p><p>${esc(why(b,x))}</p></div></div>`).join('')}
+ ${looks.miss.length?`<div class="miss">Para completar el look te falta: ${looks.miss.map(c=>esc(CN[c].toLowerCase())).join(', ')}.</div>`:''}
+ <div class="alts">${looks.length>1?looks.map((l,i)=>`<button class="chip" data-a="${i}" aria-pressed="${i===alt}">Opción ${i+1} · ${Math.round(l.s*100)}%</button>`).join(''):''}</div>
+ ${L.p.length>1&&L.s<.55?'<p class="tip">Este estilo no encaja muy bien con lo que tienes. Prueba "Automático" o agrega más prendas.</p>':''}`;
+ renderWheel(L.p)}
+
+function renderCloset(){const L=all();$('#cnt').textContent=items.length?'('+items.length+')':'';
+ $('#closetLead').textContent=items.length?'Todas tus prendas, ordenadas por tipo. Toca "Editar" para corregir el color o el tipo.':'Este es un armario de ejemplo. Cuando subas tu primera foto, verás solo tus prendas.';
+ const g=ORDER.map(c=>[c,L.filter(i=>i.cat===c)]).filter(x=>x[1].length);
+ $('#closet').innerHTML=g.map(([c,a])=>`<div class="grp"><h2>${esc(CN[c])} <span class="small">${a.length}</span></h2><div class="grid">${a.map(i=>`<div class="cd">${thumb(i)}<h3>${esc(i.name)}</h3><div class="small" style="margin:0 4px">${esc(cname(i.hex))}</div><div class="acts"><button class="btn" data-mix="${esc(i.id)}">Combinar</button>${i.demo?'':`<button class="btn ghost" data-ed="${esc(i.id)}">Editar</button>`}</div></div>`).join('')}</div></div>`).join('')+
+ (items.length?'':'<div class="empty">Sube tus prendas desde "+ Agregar". Cada foto se guarda en este teléfono.</div>')}
+
+function renderPlan(){const el=$('#plan');
+ el.innerHTML=pro?'':`<div class="plan">Plan gratis: ${Math.min(items.length,LIMITE)} de ${LIMITE} prendas<button class="btn" id="goPro">Desbloquear</button></div>`}
+function renderAll(){renderRail();renderLook();renderCloset();renderPlan()}
+
+function show(v){if(v==='add'&&lleno())v='pro';['mix','closet','add','pro'].forEach(k=>{$('#v-'+k).hidden=k!==v;const t=$('#t-'+k);if(t)t.setAttribute('aria-selected',k===v||(k==='add'&&v==='pro'))});scrollTo(0,0)}
+$('#t-mix').onclick=()=>show('mix');$('#t-closet').onclick=()=>show('closet');$('#t-add').onclick=()=>{openEd(null);show('add')};
+$('#rail').onclick=e=>{const t=e.target.closest('[data-id]');if(t){base=t.dataset.id;alt=0;renderRail();renderLook()}};
+$('#styles').onclick=e=>{const t=e.target.closest('[data-s]');if(t){sty=t.dataset.s;alt=0;renderRail();renderLook()}};
+$('#look').onclick=e=>{const t=e.target.closest('[data-a]');if(t){alt=+t.dataset.a;renderLook()}};
+$('#closet').onclick=e=>{const m=e.target.closest('[data-mix]'),d=e.target.closest('[data-ed]');
+ if(m){base=m.dataset.mix;alt=0;renderRail();renderLook();show('mix')}if(d){openEd(byId(d.dataset.ed));show('add')}};
+$('#plan').onclick=e=>{if(e.target.closest('#goPro'))show('pro')};
+$('#cfrm').onsubmit=async e=>{e.preventDefault();const st=$('#pst'),v=$('#cin').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(!v){st.textContent='Escribe tu código.';return}
+ try{if(CODIGOS.has(await huella(v))){pro=true;try{localStorage.setItem(KEY,'1')}catch(_){}
+   st.textContent='¡Listo! Plotty Closet está desbloqueado en este teléfono.';$('#cin').value='';renderAll();setTimeout(()=>{openEd(null);show('add')},1200)}
+  else st.textContent='Ese código no es válido. Revisa que esté bien escrito.'}
+ catch(_){st.textContent='No se pudo revisar el código. Abre la app desde su enlace (https) e intenta otra vez.'}};
+function note(t){const n=$('#note');n.textContent=t||'';n.className=t?'on':''}
+
+/* ---- editor ---- */
+const cv=$('#cv'),cx=cv.getContext('2d',{willReadFrequently:true});let ed=null,newImg=false;
+$('#cats').innerHTML=CATS.map(c=>`<button type="button" class="chip" data-c="${c[0]}" aria-pressed="false">${c[1]}</button>`).join('');
+function setCat(c){ed.cat=c;document.querySelectorAll('#cats .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));autoName()}
+function setCol(h){ed.hex=okHex(h);$('#col').value=ed.hex;$('#cname').textContent=cname(ed.hex);autoName()}
+function autoName(){const n=$('#nm');if(!n.dataset.touched)n.value=SH[ed.cat]+' '+cname(ed.hex)}
+$('#cats').onclick=e=>{const t=e.target.closest('[data-c]');if(t&&ed)setCat(t.dataset.c)};
+$('#col').oninput=e=>ed&&setCol(e.target.value);
+$('#nm').oninput=e=>{e.target.dataset.touched=1};
+function openEd(it){$('#st').textContent='';const d=$('#del');d.className='btn ghost';d.textContent='Eliminar';
+ $('#addT').textContent=it?'Editar prenda':'Agregar prenda';
+ if(!it){ed=null;$('#editor').hidden=true;return}
+ ed={...it};newImg=false;$('#editor').hidden=false;d.hidden=false;$('#nm').value=it.name;$('#nm').dataset.touched=1;setCat(it.cat);setCol(it.hex);
+ const src=safeSrc(it.img);cx.clearRect(0,0,cv.width,cv.height);
+ if(src){const im=new Image();im.onload=()=>draw(im);im.src=src}else{cv.width=300;cv.height=300;cx.fillStyle=okHex(it.hex);cx.fillRect(0,0,300,300)}}
+function draw(im){const k=Math.min(1,900/Math.max(im.width,im.height));cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cx.drawImage(im,0,0,cv.width,cv.height)}
+function detect(){try{const w=cv.width,h=cv.height,d=cx.getImageData(0,0,w,h).data,px=(x,y)=>{const i=(y*w+x)*4;return[d[i],d[i+1],d[i+2]]};
+ let bg=[0,0,0],n=0;for(let x=0;x<w;x+=4){[[x,2],[x,h-3]].forEach(([a,b])=>{const p=px(a,b);bg[0]+=p[0];bg[1]+=p[1];bg[2]+=p[2];n++})}
+ for(let y=0;y<h;y+=4){[[2,y],[w-3,y]].forEach(([a,b])=>{const p=px(a,b);bg[0]+=p[0];bg[1]+=p[1];bg[2]+=p[2];n++})}bg=bg.map(v=>v/n);
+ const B={},st=Math.max(2,Math.round(Math.min(w,h)/120));
+ for(let y=Math.round(h*.2);y<h*.8;y+=st)for(let x=Math.round(w*.2);x<w*.8;x+=st){const p=px(x,y);
+  if(Math.hypot(p[0]-bg[0],p[1]-bg[1],p[2]-bg[2])<48)continue;const k=(p[0]>>5)+','+(p[1]>>5)+','+(p[2]>>5);const o=B[k]||(B[k]={c:0,s:[0,0,0]});o.c++;o.s[0]+=p[0];o.s[1]+=p[1];o.s[2]+=p[2]}
+ const best=Object.values(B).sort((a,b)=>b.c-a.c)[0];if(!best)return;
+ setCol('#'+best.s.map(v=>Math.round(v/best.c).toString(16).padStart(2,'0')).join(''))}catch(e){}}
+cv.onclick=e=>{if(!ed)return;try{const r=cv.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*cv.width/r.width),y=Math.round((e.clientY-r.top)*cv.height/r.height);
+ const d=cx.getImageData(Math.max(0,x-3),Math.max(0,y-3),7,7).data;let s=[0,0,0];for(let i=0;i<d.length;i+=4){s[0]+=d[i];s[1]+=d[i+1];s[2]+=d[i+2]}
+ const n=d.length/4;setCol('#'+s.map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join(''))}catch(_){}};
+function onFile(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(lleno()){show('pro');return}const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(u);ed={id:null,cat:'top',hex:'#888888',name:''};newImg=true;$('#editor').hidden=false;$('#del').hidden=true;
+  $('#nm').dataset.touched='';$('#addT').textContent='Agregar prenda';$('#st').textContent='';draw(im);setCat('top');detect();$('#editor').scrollIntoView({behavior:'smooth'})};
+ im.onerror=()=>{$('#st').textContent='No se pudo abrir esa imagen. Prueba con JPG o PNG.'};im.src=u}
+$('#fCam').onchange=onFile;$('#fGal').onchange=onFile;
+$('#cancel').onclick=()=>{openEd(null);show('closet')};
+const blob=()=>new Promise(r=>cv.toBlob(r,'image/jpeg',.82));
+$('#frm').onsubmit=async e=>{e.preventDefault();if(!ed)return;const sv=$('#save');sv.disabled=true;$('#st').textContent='Guardando…';
+ try{const it={id:ed.id||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),cat:ed.cat,hex:okHex(ed.hex),name:($('#nm').value.trim()||SH[ed.cat]).slice(0,40),t:ed.t||Date.now(),photo:newImg?await blob():(ed.photo||null)};
+  if(idb)await tx('readwrite',s=>s.put(toRec(it)));
+  it.img=newImg&&it.photo?URL.createObjectURL(it.photo):(ed.img||'');
+  const i=items.findIndex(x=>x.id===it.id);
+  if(i>=0){if(newImg&&items[i].img)URL.revokeObjectURL(items[i].img);items[i]=it}else items.push(it);
+  base=it.id;alt=0;openEd(null);renderAll();show('mix')}
+ catch(err){$('#st').textContent=err&&err.name==='QuotaExceededError'?'El teléfono no tiene espacio para más fotos. Elimina algunas prendas.':'No se pudo guardar. Intenta otra vez.'}
+ sv.disabled=false};
+$('#del').onclick=async()=>{const d=$('#del');if(!ed||!ed.id)return;
+ if(!d.classList.contains('warn')){d.classList.add('warn');d.textContent='¿Seguro? Toca para eliminar';return}
+ try{if(idb)await tx('readwrite',s=>s.delete(ed.id));const o=items.find(x=>x.id===ed.id);if(o&&o.img)URL.revokeObjectURL(o.img);
+  items=items.filter(x=>x.id!==ed.id);if(base===ed.id)base='';openEd(null);renderAll();show('closet')}
+ catch(_){$('#st').textContent='No se pudo eliminar. Intenta otra vez.'}};
+
+/* ---- respaldo ---- */
+const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r('');f.readAsDataURL(b)});
+$('#exp').onclick=async()=>{const st=$('#bst');if(!items.length){st.textContent='Todavía no tienes prendas que respaldar.';return}
+ st.textContent='Preparando respaldo…';
+ try{const out=[];for(const i of items)out.push({id:i.id,cat:i.cat,hex:i.hex,name:i.name,t:i.t,photo:i.photo?await toData(i.photo):''});
+  const d=new Date(),f=`plotty-closet-respaldo-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'plotty-closet',v:1,prendas:out})],{type:'application/json'}));a.download=f;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);st.textContent='Respaldo descargado: '+f}
+ catch(_){st.textContent='No se pudo crear el respaldo.'}};
+$('#imp').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const st=$('#bst');st.textContent='Restaurando…';
+ try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.prendas))throw 0;let n=0;
+  let tope=false;for(const r of j.prendas){if(!r||typeof r!=='object')continue;
+   if(!pro&&!items.some(x=>x.id===String(r.id))&&items.length>=LIMITE){tope=true;break}
+   const photo=typeof r.photo==='string'&&r.photo.startsWith('data:image/')?await (await fetch(r.photo)).blob():null;
+   const it=toItem({...r,id:String(r.id||('p'+Date.now().toString(36)+n)).replace(/[^\w-]/g,'').slice(0,40)||('p'+n),photo});
+   if(idb)await tx('readwrite',s=>s.put(toRec(it)));
+   const i=items.findIndex(x=>x.id===it.id);if(i>=0){if(items[i].img)URL.revokeObjectURL(items[i].img);items[i]=it}else items.push(it);n++}
+  items.sort((a,b)=>a.t-b.t);renderAll();st.textContent=n+' prendas restauradas.'+(tope?' El plan gratis llega hasta '+LIMITE+' prendas: desbloquea Plotty Closet para restaurar el resto.':'')}
+ catch(_){st.textContent='Ese archivo no es un respaldo válido de esta app.'}};
+
+renderAll();
+
+/* ---- arranque ---- */
+(async()=>{
+ if(!('indexedDB' in window)){note('Este navegador no permite guardar. Lo que agregues se perderá al cerrar.');return}
+ try{idb=await openDB();const rs=await tx('readonly',s=>s.getAll());
+  items=(rs||[]).map(toItem).sort((a,b)=>a.t-b.t);
+  if(!byId(base)){const t=all().find(i=>i.cat==='top');base=t?t.id:(all()[0]||{}).id}renderAll();
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
+ catch(_){idb=null;note('No se pudo abrir el almacenamiento del teléfono (¿modo incógnito?). Lo que agregues se perderá al cerrar.')}
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>

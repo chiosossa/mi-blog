@@ -14,3 +14,11 @@
 ## ⚠️ Importante
 - El repositorio es PÚBLICO: **nunca subas aquí los archivos de pago**. Guárdalos en tu teléfono o Google Drive.
 - Si un producto pasa de gratis a pago, **borra su archivo de `descargas/`**.
+
+## Plotty Closet (la app de ropa)
+- La app está en la carpeta **plotty-closet/**. Enlace: `https://chiosossa.github.io/mi-blog/plotty-closet/`
+- Es gratis hasta **8 prendas**. Para usar prendas ilimitadas se paga **Q69** en la tienda (Fri o BI), igual que los planners.
+- Cuando te llegue el comprobante, envía **un código** de tu lista privada `Codigos Plotty Closet.txt` y anota a quién se lo diste.
+- ⚠️ Esa lista **nunca** se sube aquí. La app solo guarda una huella de cada código, no el código.
+- Si cambias `plotty-closet/index.html`, abre `plotty-closet/sw.js` y sube la versión (`plotty-closet-v1` → `v2`) para que los teléfonos reciban el cambio.
+- Las fotos de cada persona se guardan solo en su teléfono. En "Mi armario" pueden descargar un respaldo.

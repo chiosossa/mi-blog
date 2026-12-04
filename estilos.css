@@ -42,6 +42,7 @@ section > .contenedor > h2 { font-family: "Fraunces", Georgia, serif; font-size:
 .btn-gratis { background: var(--verde); color: #fff; }
 .btn-pago { background: var(--acento); color: #fff; }
 .btn-off { background: var(--linea); color: var(--suave); }
+.btn-prueba { background: transparent; color: var(--acento); border: 1.5px solid var(--acento); margin-top: 8px; }
 .btn:hover { filter: brightness(1.08); }
 
 #articulo { max-width: 680px; padding: 48px 16px 64px; }
