@@ -186,7 +186,7 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 </style>
 <section class="view wrap" id="v-pro" hidden>
   <h1 class="ttl">Desbloquea Plotty Closet</h1>
-  <p class="lead" id="proLead">Ya usaste tus 8 prendas gratis. Con un solo pago guardas prendas ilimitadas y sigues combinando todo tu armario.</p>
+  <p class="lead" id="proLead">Ya usaste tus 12 prendas gratis. Con un solo pago guardas prendas ilimitadas y sigues combinando todo tu armario.</p>
   <div class="pro">
     <div class="price">Q69<small>pago único</small></div>
     <ol>
@@ -228,8 +228,8 @@ const safeSrc=s=>typeof s==='string'&&(s.startsWith('blob:')||s.startsWith('data
 const clamp=v=>Math.max(0,Math.min(1,v));
 let items=[],base='demo1',sty='auto',alt=0,looks=[];
 
-/* ---- plan gratis (8 prendas) y desbloqueo con código ---- */
-const LIMITE=8,KEY='plotty-closet-pro';
+/* ---- plan gratis (12 prendas) y desbloqueo con código ---- */
+const LIMITE=12,KEY='plotty-closet-pro';
 const CODIGOS=new Set(["47008e36ca222736e96945b2", "0189608ef30fec46ba003bf7", "6191265cb4761235aff81386", "28edd60c4779cb71e77c533d", "4545098fb757eaea67136749", "4a2163c42793a4b9f34941ed", "b3bc5058b1eaacaa3b2a2635", "8603307f6545c9a017cab3bc", "3b035b0f647eb1c718705f5b", "fb397d41661f494545b96661", "3f87aec27bd3c264fbf67a65", "e7e7b1fbce4fcab75286538a", "9ffce8bc43a2ba5e4edb1df0", "e342a66d0f72c6f01feab1be", "7d8d97abe9528d58145e07a3", "4837d27297b0f20702b56109", "0362866d1d6e7c9f46b7946f", "9b894bd72e54f934ae5e62e1", "717c581ea980fa52ef9be813", "38d6cadfbe83ce4f9dc138a8", "0e2ec8cf6c68d0b187c09909", "4eb8cd73b90fbeccd9031ae1", "6a24f353b58087a5ca069422", "a7b50efec6cb8a4b62b6746a", "8fd30660d732836f67fc66fe", "e49a19d897d0d6996ee81111", "ada29a3b94b1e7ea7b055dca", "63393a5ad96c926b73301af8", "dfc7f14a7d5661edb46e2716", "9f0cc9f0fb6c4383cd5ad7c6", "81cb2d60d9b5b95fd8b33216", "1c31dc8a8a3d4766c4520898", "92526b5ae0b622ea9ae1346c", "97e1883f22c4737c301cc39d", "358d3ba2df647f37d1d64cb8", "55f79c355d65db197e15cc14", "70fdab8d0ceaf29aff8d57d9", "648a05ee1649921f2a5c0346", "be7237f69e1b95d0d11d200a", "e808ad4fe46497aff7e9afac", "83faf569ec100972cd4746a9", "1d8d9b6cc92455c3eedb1732", "25fef36f6573bc4e6fbc009e", "040ca88e353ede2c24693ae8", "ea02c5c31c3f04673cbabb59", "53510ff493299e52d442d704", "8946bab796966e53b33b96fb", "4422889dcc7c6c44b5d3199f", "13204d7933fa96982c100db2", "5b66bbaca86cb925eee4056b", "e5019401f32c975405ca4757", "f7aac7d3a3002de78b4fe9c7", "043d3f40cddfb9d236a0116c", "f115912e7503338f1b1f0a2e", "8bb3a54bb99f9849a1d5ad9b", "47ae1dfe36bfcaf5f22bf9c3", "65322a8a89f91781c448244d", "d4e8cb0cd1264f8ec4683fa8", "8f439bdf1969e80e06947b43", "6f30b016ebf900b7963fad0c", "79117a3e4114f412b16bb1d8", "26eb92803cef61884a4127dc", "13fb4499267590845f4bea8d", "ca84912a662090b54e966d0e", "b302ab55a4cde836a6000bbd", "d0453b7b9e73aab906f640d3", "574c3faac090ce85a219b684", "e48b9f8f9bc4c65da8203337", "7c0f3d700663b3532af52bb2", "218aef19e11ef2740e6663c5", "7ae2484708ce719f67cca8eb", "fb0ce42aed8e80529edc66d3", "a4bc8b5bb4d27902475cac42", "ebd38c3e932859f5981e873e", "acaca61aabae548743f32825", "fb64aa26dc36bab9a3cfc075", "9f10563bb91dd3d3f446990b", "e84b89b0793f1b904b052280", "a9410ae500dd96bb3559b972", "6d502b0b6706c1a20e9d1fee", "b43bdbea551b2b3854e4ae28", "68e048be872264c345cc2add", "72fa382d7c085e564479db81", "6fe521737f471e28b4507931", "3a0863d4edc127ecf9d3010b", "13eddfbcb5a266c670f19c94", "951ba2c2329348109bff0b0d", "2ef681d41aa7704ec6a4d713", "ee5052da363fbc84f9461430", "c9ab5f36b30038aedda677a2", "e1ea6c5e2502c15fdd40d118", "2f8e8ee82dbc244ba0294bc7", "6a64f9a668bfa3848bc01ba8", "3dcae96a1d0c4d5e1a0546f7", "725236ccce24b030863337d0", "6d083def8e54e1d51dd6147d", "3c63087db02b6df2082c96e2", "79f956f32187e45f1d975780", "7bd308b8b1876a3369db9f17", "34edfb64336c83e5eba38c5f"]);
 let pro=false;try{pro=localStorage.getItem(KEY)==='1'}catch(_){}
 const lleno=()=>!pro&&items.length>=LIMITE;
