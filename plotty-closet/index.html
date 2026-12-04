@@ -22,6 +22,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#1c1815);--ink:light-dark(#2b2622,#f5efe8);--mut:light-dark(#6f665e,#b3a99f);--line:light-dark(#e8e0d6,#3a332d);--card:light-dark(#ffffff,#26211d);--acc:#c2573a;--accInk:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}
 button,input,select{font:inherit;color:inherit}
@@ -77,6 +78,18 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
   <h1 class="ttl">¿Qué te pones hoy?</h1>
   <p class="lead">Elige una prenda y la app busca en tu armario las piezas que mejor la acompañan, según el círculo cromático y el estilo que prefieras.</p>
   <div id="note"></div>
+<style>
+#inst{display:none;gap:12px 16px;align-items:center;flex-wrap:wrap;margin:4px 0 14px;padding:14px 16px;border-radius:18px;background:var(--acc);color:#fff}
+#inst.on{display:flex}#inst p{margin:0;flex:1 1 240px;font-size:15px}#inst strong{display:block;font-size:16px}
+#inst .btn{background:#fff;color:#2b2622;border-color:#fff}#inst .btn.ghost{background:transparent;color:#fff}
+.rem{font-size:14px;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.rem button{border:0;background:none;color:var(--acc);font-weight:700;text-decoration:underline;cursor:pointer;padding:0;min-height:0}
+</style>
+  <div id="inst" role="region" aria-label="Instalar la app">
+    <p><strong>Instala Plotty Closet en tu teléfono</strong><span id="instTxt">Así la abres desde su ícono y no la pierdes. Tus prendas se guardan en este teléfono.</span></p>
+    <button class="btn" id="instBtn" hidden>Instalar</button>
+    <button class="btn ghost" id="instNo">Ahora no</button>
+  </div>
   <p class="step">1 · Elige la pieza principal</p>
   <div class="rail" id="rail"></div>
   <p class="step">2 · Estilo</p>
@@ -343,8 +356,26 @@ function renderCloset(){const L=all();$('#cnt').textContent=items.length?'('+ite
  $('#closet').innerHTML=g.map(([c,a])=>`<div class="grp"><h2>${esc(CN[c])} <span class="small">${a.length}</span></h2><div class="grid">${a.map(i=>`<div class="cd">${thumb(i)}<h3>${esc(i.name)}</h3><div class="small" style="margin:0 4px">${esc(cname(i.hex))}</div><div class="acts"><button class="btn" data-mix="${esc(i.id)}">Combinar</button>${i.demo?'':`<button class="btn ghost" data-ed="${esc(i.id)}">Editar</button>`}</div></div>`).join('')}</div></div>`).join('')+
  (items.length?'':'<div class="empty">Sube tus prendas desde "+ Agregar". Cada foto se guarda en este teléfono.</div>')}
 
-function renderPlan(){const el=$('#plan');
+function renderPlan(){const el=$('#plan');renderRem();
  el.innerHTML=pro?'':`<div class="plan">Plan gratis: ${Math.min(items.length,LIMITE)} de ${LIMITE} prendas<button class="btn" id="goPro">Desbloquear</button></div>`}
+/* ---- instalar y respaldo ---- */
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
+const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let promptInst=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;$('#instBtn').hidden=false;$('#instTxt').textContent='Así la abres desde su ícono y no la pierdes. Tus prendas se guardan en este teléfono.';mostrarInst()});
+addEventListener('appinstalled',()=>{$('#inst').className='';LS.set('pc-inst','1')});
+function mostrarInst(forzar){if(instalada()||LS.get('pc-inst')==='1')return;
+ const no=+LS.get('pc-inst-no')||0;if(!forzar&&Date.now()-no<3*864e5)return;
+ if(!promptInst)$('#instTxt').textContent=ios?'En Safari toca el botón Compartir (el cuadro con la flecha) y luego "Agregar a inicio". Así no la pierdes.':'Toca el menú ⋮ del navegador y elige "Instalar app" o "Agregar a la pantalla principal". Así no la pierdes.';
+ $('#inst').className='on'}
+$('#instBtn').onclick=async()=>{if(!promptInst)return;promptInst.prompt();try{const r=await promptInst.userChoice;if(r.outcome==='accepted'){$('#inst').className='';LS.set('pc-inst','1')}}catch(_){}promptInst=null;$('#instBtn').hidden=true};
+$('#instNo').onclick=()=>{LS.set('pc-inst-no',String(Date.now()));$('#inst').className=''};
+function renderRem(){let el=$('#rem');if(!el){el=document.createElement('p');el.id='rem';el.className='rem';$('#inst').after(el)}
+ const last=+LS.get('pc-respaldo')||0,dias=(Date.now()-last)/864e5;
+ const ver=items.length>=5&&dias>14;el.hidden=!ver;
+ if(ver)el.innerHTML=`${last?'Hace más de dos semanas que no descargas un respaldo.':'Aún no tienes un respaldo de tus prendas.'} Si borras los datos del navegador o cambias de teléfono, lo necesitarás. <button id="remGo">Descargar respaldo</button>`}
+document.addEventListener('click',e=>{if(e.target.id==='remGo')$('#exp').click()});
 function renderAll(){renderRail();renderLook();renderCloset();renderPlan()}
 
 function show(v){if(v==='add'&&lleno())v='pro';['mix','closet','add','pro'].forEach(k=>{$('#v-'+k).hidden=k!==v;const t=$('#t-'+k);if(t)t.setAttribute('aria-selected',k===v||(k==='add'&&v==='pro'))});scrollTo(0,0)}
@@ -358,7 +389,7 @@ $('#plan').onclick=e=>{if(e.target.closest('#goPro'))show('pro')};
 $('#cfrm').onsubmit=async e=>{e.preventDefault();const st=$('#pst'),v=$('#cin').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(!v){st.textContent='Escribe tu código.';return}
  try{if(CODIGOS.has(await huella(v))){pro=true;try{localStorage.setItem(KEY,'1')}catch(_){}
-   st.textContent='¡Listo! Plotty Closet está desbloqueado en este teléfono.';$('#cin').value='';renderAll();setTimeout(()=>{openEd(null);show('add')},1200)}
+   st.textContent='¡Listo! Plotty Closet está desbloqueado en este teléfono.';$('#cin').value='';renderAll();setTimeout(()=>{openEd(null);show('mix');mostrarInst(true)},1200)}
   else st.textContent='Ese código no es válido. Revisa que esté bien escrito.'}
  catch(_){st.textContent='No se pudo revisar el código. Abre la app desde su enlace (https) e intenta otra vez.'}};
 function note(t){const n=$('#note');n.textContent=t||'';n.className=t?'on':''}
@@ -403,7 +434,7 @@ $('#frm').onsubmit=async e=>{e.preventDefault();if(!ed)return;const sv=$('#save'
   it.img=newImg&&it.photo?URL.createObjectURL(it.photo):(ed.img||'');
   const i=items.findIndex(x=>x.id===it.id);
   if(i>=0){if(newImg&&items[i].img)URL.revokeObjectURL(items[i].img);items[i]=it}else items.push(it);
-  base=it.id;alt=0;openEd(null);renderAll();show('mix')}
+  base=it.id;alt=0;openEd(null);renderAll();show('mix');if(items.length===1||items.length%5===0)mostrarInst(true)}
  catch(err){$('#st').textContent=err&&err.name==='QuotaExceededError'?'El teléfono no tiene espacio para más fotos. Elimina algunas prendas.':'No se pudo guardar. Intenta otra vez.'}
  sv.disabled=false};
 $('#del').onclick=async()=>{const d=$('#del');if(!ed||!ed.id)return;
@@ -419,7 +450,7 @@ $('#exp').onclick=async()=>{const st=$('#bst');if(!items.length){st.textContent=
  try{const out=[];for(const i of items)out.push({id:i.id,cat:i.cat,hex:i.hex,name:i.name,t:i.t,photo:i.photo?await toData(i.photo):''});
   const d=new Date(),f=`plotty-closet-respaldo-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'plotty-closet',v:1,prendas:out})],{type:'application/json'}));a.download=f;
-  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);st.textContent='Respaldo descargado: '+f}
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);st.textContent='Respaldo descargado: '+f;LS.set('pc-respaldo',String(Date.now()));renderRem()}
  catch(_){st.textContent='No se pudo crear el respaldo.'}};
 $('#imp').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const st=$('#bst');st.textContent='Restaurando…';
  try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.prendas))throw 0;let n=0;
@@ -433,6 +464,7 @@ $('#imp').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.
  catch(_){st.textContent='Ese archivo no es un respaldo válido de esta app.'}};
 
 renderAll();
+setTimeout(()=>mostrarInst(false),1500);
 
 /* ---- arranque ---- */
 (async()=>{
