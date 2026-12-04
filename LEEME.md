@@ -16,6 +16,7 @@
 - Si un producto pasa de gratis a pago, **borra su archivo de `descargas/`**.
 
 ## Plotty Closet (la app de ropa)
+- Para **ocultar o mostrar** Plotty Closet en la tienda: en `productos.js` cambia `oculto: true` (oculto) o `oculto: false` (visible).
 - La app está en la carpeta **plotty-closet/**. Enlace: `https://chiosossa.github.io/mi-blog/plotty-closet/`
 - Es gratis hasta **12 prendas**. Para usar prendas ilimitadas se paga **Q69** en la tienda (Fri o BI), igual que los planners.
 - Cuando te llegue el comprobante, envía **un código** de tu lista privada `Codigos Plotty Closet.txt` y anota a quién se lo diste.

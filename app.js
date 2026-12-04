@@ -122,7 +122,7 @@ function textoAHtml(txt) {
     const m = bloque.match(/^\[\[producto:([\w-]+)\]\]$/);
     if (m) {
       const p = PRODUCTOS.find(x => x.id === m[1]);
-      return p ? `<div class="productos productos-uno">${tarjetaProducto(p)}</div>` : "";
+      return p && !p.oculto ? `<div class="productos productos-uno">${tarjetaProducto(p)}</div>` : "";
     }
     const v = bloque.match(/^\[\[video:(\S+)\]\]$/);
     if (v) return videoHtml(v[1]);
@@ -145,7 +145,7 @@ function pintarInicio() {
       <p>${esc(a.resumen)}</p>
       <span class="leer">Leer más →</span>
     </a>`).join("");
-  document.getElementById("lista-productos").innerHTML = PRODUCTOS.map(tarjetaProducto).join("");
+  document.getElementById("lista-productos").innerHTML = PRODUCTOS.filter(p => !p.oculto).map(tarjetaProducto).join("");
 }
 
 function pintarArticulo() {
