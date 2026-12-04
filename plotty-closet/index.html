@@ -140,7 +140,7 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
   <div id="closet"></div>
   <div class="grp">
     <h2>Respaldo</h2>
-    <p class="small" style="max-width:62ch">Tus fotos se guardan solo en este teléfono, en este navegador. Descarga un respaldo de vez en cuando; con él puedes recuperar tu armario o pasarlo a otro teléfono.</p>
+    <p class="small" style="max-width:62ch">Tus fotos se guardan solo en este teléfono, en este navegador (en iPhone, la app instalada y Safari guardan por separado). Descarga un respaldo de vez en cuando; con él puedes recuperar tu armario o pasarlo a otro teléfono.</p>
     <div class="bar">
       <button class="btn ghost" id="exp">Descargar respaldo</button>
       <label class="btn ghost">Restaurar respaldo<input type="file" accept=".json,application/json" id="imp" hidden></label>
@@ -368,14 +368,14 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;$('#i
 addEventListener('appinstalled',()=>{$('#inst').className='';LS.set('pc-inst','1')});
 function mostrarInst(forzar){if(instalada()||LS.get('pc-inst')==='1')return;
  const no=+LS.get('pc-inst-no')||0;if(!forzar&&Date.now()-no<3*864e5)return;
- if(!promptInst)$('#instTxt').textContent=ios?'En Safari toca el botón Compartir (el cuadro con la flecha) y luego "Agregar a inicio". Así no la pierdes.':'Toca el menú ⋮ del navegador y elige "Instalar app" o "Agregar a la pantalla principal". Así no la pierdes.';
+ if(!promptInst)$('#instTxt').textContent=ios?'En iPhone, Safari borra las prendas si pasas 7 días sin abrir la app. Instálala antes de subir tus fotos: toca Compartir (el cuadro con la flecha) y luego "Agregar a inicio".':'Toca el menú ⋮ del navegador y elige "Instalar app" o "Agregar a la pantalla principal". Así no la pierdes.';
  $('#inst').className='on'}
 $('#instBtn').onclick=async()=>{if(!promptInst)return;promptInst.prompt();try{const r=await promptInst.userChoice;if(r.outcome==='accepted'){$('#inst').className='';LS.set('pc-inst','1')}}catch(_){}promptInst=null;$('#instBtn').hidden=true};
 $('#instNo').onclick=()=>{LS.set('pc-inst-no',String(Date.now()));$('#inst').className=''};
 function renderRem(){let el=$('#rem');if(!el){el=document.createElement('p');el.id='rem';el.className='rem';$('#inst').after(el)}
  const last=+LS.get('pc-respaldo')||0,dias=(Date.now()-last)/864e5;
- const ver=items.length>=5&&dias>14;el.hidden=!ver;
- if(ver)el.innerHTML=`${last?'Hace más de dos semanas que no descargas un respaldo.':'Aún no tienes un respaldo de tus prendas.'} Si borras los datos del navegador o cambias de teléfono, lo necesitarás. <button id="remGo">Descargar respaldo</button>`}
+ const riesgo=ios&&!instalada(),ver=items.length>=(riesgo?3:5)&&dias>(riesgo?5:14);el.hidden=!ver;
+ if(ver)el.innerHTML=(riesgo?'Estás usando la app sin instalar: Safari puede borrar tus prendas si pasas 7 días sin abrirla. Instálala y guarda un respaldo.':(last?'Hace más de dos semanas que no descargas un respaldo.':'Aún no tienes un respaldo de tus prendas.')+' Si borras los datos del navegador o cambias de teléfono, lo necesitarás.')+' <button id="remGo">Descargar respaldo</button>'}
 document.addEventListener('click',e=>{if(e.target.id==='remGo')$('#exp').click()});
 function renderAll(){renderRail();renderLook();renderCloset();renderPlan()}
 
@@ -390,7 +390,7 @@ $('#plan').onclick=e=>{if(e.target.closest('#goPro'))show('pro')};
 $('#cfrm').onsubmit=async e=>{e.preventDefault();const st=$('#pst'),v=$('#cin').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(!v){st.textContent='Escribe tu código.';return}
  try{if(CODIGOS.has(await huella(v))){pro=true;try{localStorage.setItem(KEY,'1')}catch(_){}
-   st.textContent='¡Listo! Plotty Closet está desbloqueado en este teléfono.';$('#cin').value='';renderAll();setTimeout(()=>{openEd(null);show('mix');mostrarInst(true)},1200)}
+   st.textContent='¡Listo! Plotty Closet está desbloqueado. Guarda tu código: lo vas a necesitar si cambias de teléfono o de navegador.';$('#cin').value='';renderAll();setTimeout(()=>{openEd(null);show('mix');mostrarInst(true)},1200)}
   else st.textContent='Ese código no es válido. Revisa que esté bien escrito.'}
  catch(_){st.textContent='No se pudo revisar el código. Abre la app desde su enlace (https) e intenta otra vez.'}};
 function note(t){const n=$('#note');n.textContent=t||'';n.className=t?'on':''}
