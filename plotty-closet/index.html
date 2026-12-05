@@ -234,12 +234,12 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 
 <script>
 {
-const CATS=[['top','Camisa / blusa','Camisa'],['print','Blusa estampada','Blusa estampada'],['sweater','Sweater cerrado','Sweater'],['bottom','Pantalón / falda','Pantalón'],['dress','Vestido','Vestido'],['outer','Chaqueta','Chaqueta'],['shoes','Zapatos','Zapatos'],['hat','Sombrero / gorra','Sombrero'],['belt','Cinturón','Cinturón'],['jewel','Joyería','Joyería'],['acc','Accesorio / bolso','Accesorio']];
+const CATS=[['top','Camisa / blusa','Camisa'],['print','Blusa estampada','Blusa estampada'],['sweater','Sweater cerrado','Sweater'],['bottom','Pantalón / falda','Pantalón'],['dress','Vestido','Vestido'],['outer','Chaqueta','Chaqueta'],['shoes','Zapatos','Zapatos'],['hat','Sombrero / gorra','Sombrero'],['belt','Cinturón','Cinturón'],['acc','Accesorio / bolso','Accesorio']];
 const CN={},SH={};CATS.forEach(c=>{CN[c[0]]=c[1];SH[c[0]]=c[2]});
-const ORDER=['hat','outer','sweater','top','print','dress','belt','bottom','shoes','jewel','acc'];
-const W={hat:8,outer:22,sweater:32,top:32,print:32,dress:58,belt:4,bottom:30,shoes:10,jewel:3,acc:6},W_=W;
+const ORDER=['hat','outer','sweater','top','print','dress','belt','bottom','shoes','acc'];
+const W={hat:8,outer:22,sweater:32,top:32,print:32,dress:58,belt:4,bottom:30,shoes:10,acc:6},W_=W;
 /* en qué lugar del look va cada tipo: blusa estampada y sweater ocupan el lugar de la camisa */
-const SLOT={top:'top',print:'top',sweater:'top',bottom:'bottom',dress:'dress',outer:'outer',shoes:'shoes',hat:'hat',belt:'belt',jewel:'jewel',acc:'acc'};
+const SLOT={top:'top',print:'top',sweater:'top',bottom:'bottom',dress:'dress',outer:'outer',shoes:'shoes',hat:'hat',belt:'belt',acc:'acc'};
 const STY=[['auto','Automático','Busca la armonía más fuerte para tu pieza: la opción segura y bonita.'],
 ['min','Minimalista','Tu pieza manda y el resto son neutros y tonos tierra: limpio, sobrio, atemporal.'],
 ['clash','Clash fashion','Choque de colores intensos y opuestos a propósito. Atrevido, editorial.'],
@@ -250,7 +250,6 @@ const STY=[['auto','Automático','Busca la armonía más fuerte para tu pieza: l
 const ICON={top:'M30 18 42 12Q50 21 58 12L70 18 88 34 78 46 70 40V88H30V40L22 46 12 34Z',bottom:'M30 10H70L76 90H56L50 42 44 90H24Z',shoes:'M12 74V64Q14 50 28 50L44 53Q58 61 78 62Q90 64 89 74Z',hat:'M30 54Q30 26 50 26Q70 26 70 54ZM10 58Q50 48 90 58Q50 68 10 58Z',outer:'M28 14 42 10 50 30 58 10 72 14 90 40 80 50 74 44V90H54L50 34 46 90H26V44L20 50 10 40Z',dress:'M40 10H60L58 30 78 88H22L42 30Z',acc:'M24 42H76L70 86H30ZM38 42Q38 22 50 22Q62 22 62 42H57Q57 28 50 28Q43 28 43 42Z',
  print:'M30 18 42 12Q50 21 58 12L70 18 88 34 78 46 70 40V88H30V40L22 46 12 34ZM37 52a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM54 60a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM40 74a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM56 80a3 3 0 1 0 6 0a3 3 0 1 0-6 0Z',
  sweater:'M32 14 44 10Q50 16 56 10L68 14 86 30 90 84H78L72 42V90H28V42L22 84H10L14 30Z',
- jewel:'M50 28A30 30 0 1 0 50.01 28ZM50 38A20 20 0 1 1 49.99 38ZM38 17 50 6 62 17 50 28Z',
  belt:'M6 42H56V58H6ZM84 42H94V58H84ZM56 34H84V66H56ZM62 40H78V60H62Z'};
 const DEMO=[['hat','Sombrero de paja','#cdb68a'],['top','Camisa amarilla','#f2c230'],['top','Camisa corinto','#7b1e2e'],['shoes','Zapatos negros','#1c1c1e'],['shoes','Zapatos beige','#d9c3a0'],['shoes','Zapatos café','#6b4226'],['bottom','Jeans azul','#2f4e7e'],['bottom','Jeans lavado','#8fa8c4']].map((d,i)=>({id:'demo'+i,cat:d[0],name:d[1],hex:d[2],demo:1}));
 
@@ -395,7 +394,7 @@ const byId=id=>all().find(i=>i.id===id);
 
 function build(){PC=new Map();const L=all(),b=byId(base)||L.find(i=>SLOT[i.cat]==='top')||L[0];if(!b){looks=[];return}base=b.id;const bs=SLOT[b.cat];
  const req=bs==='dress'?['shoes']:['top','bottom','shoes'].filter(c=>c!==bs);
- const opt=['hat','outer','belt','jewel','acc'].filter(c=>c!==bs);
+ const opt=['hat','outer','belt','acc'].filter(c=>c!==bs);
  const top=(c,n)=>L.filter(i=>SLOT[i.cat]===c&&i.id!==b.id).map(i=>[i,pair(b,i,sty)]).sort((x,y)=>y[1]-x[1]).slice(0,n).map(x=>x[0]);
  const slots=[],miss=[];
  req.forEach(c=>{const t=top(c,4);if(t.length)slots.push(t);else miss.push(c)});
@@ -586,7 +585,7 @@ function marcar(){const dos=!!(ed&&ed.hex2);if(!dos)objetivo='p';$('#r1').classL
  $('#obj').textContent=dos?'Al tocar la foto o un color cambias el color '+(objetivo==='s'?'secundario':'principal')+' (el del recuadro marcado). Toca el otro recuadro para cambiarlo.':''}
 function aplicar(h){if(objetivo==='s'&&ed.hex2)setCol2(h);else setCol(h)}
 function pintarSw(){$('#swBox').hidden=paleta.length<2;$('#sw').innerHTML=paleta.slice(0,6).map(p=>`<button type="button" class="sw" data-h="${p.hex}" style="background:${p.hex}" title="${esc(cname(p.hex))}" aria-label="Usar ${esc(cname(p.hex))}"></button>`).join('')}
-const FEM={top:1,print:1,outer:1,jewel:1},ADJ=/^(negro|blanco|rojo|amarillo|morado|rosado|dorado|plateado|claro|oscuro)$/;
+const FEM={top:1,print:1,outer:1},ADJ=/^(negro|blanco|rojo|amarillo|morado|rosado|dorado|plateado|claro|oscuro)$/;
 const concordar=(cat,t)=>t.split(' ').map(w=>ADJ.test(w)?(FEM[cat]?w.slice(0,-1)+'a':cat==='shoes'?w+'s':w):w).join(' ');
 function autoName(){const n=$('#nm');if(!n.dataset.touched)n.value=SH[ed.cat]+' '+concordar(ed.cat,ed.cn||cname(ed.hex))+(ed.hex2?' con '+(ed.cn2||cname(ed.hex2)):'')}
 /* si la clienta escribe el color en el nombre, la app lo toma (si está en la foto, usa el tono exacto de la foto) */
