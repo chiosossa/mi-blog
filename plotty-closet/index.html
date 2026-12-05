@@ -123,6 +123,38 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
     <div class="look" id="look"></div>
     <input type="file" accept="image/*" id="selfie" hidden>
   </div>
+  <div id="cam" hidden role="dialog" aria-modal="true" aria-label="Selfie con tu look">
+    <video id="camV" playsinline muted autoplay></video>
+    <img id="camR" alt="Tu look listo para compartir" hidden>
+    <div id="camN" aria-live="assertive"></div>
+    <div class="camTop">
+      <button id="camX" aria-label="Cerrar">✕</button>
+      <div class="camT" id="camT" role="group" aria-label="Temporizador"><button data-t="0" aria-pressed="true">Ya</button><button data-t="3" aria-pressed="false">3 s</button><button data-t="10" aria-pressed="false">10 s</button></div>
+      <button id="camF" aria-label="Cambiar de cámara">⟲</button>
+    </div>
+    <div class="camLook" id="camL"></div>
+    <p id="camMsg" role="status"></p>
+    <div class="camBot" id="camB1"><button id="camS" aria-label="Tomar foto"></button></div>
+    <div class="camBot" id="camB2" hidden><button class="btn ghost" id="camRep">Repetir</button><button class="btn ghost" id="camG">Guardar</button><button class="btn" id="camSh">Compartir</button></div>
+  </div>
+<style>
+#cam{position:fixed;inset:0;z-index:50;background:#000;color:#fff;display:flex;align-items:center;justify-content:center}
+#cam[hidden]{display:none}
+#camV{width:100%;height:100%;object-fit:cover}#camV.esp{transform:scaleX(-1)}#camV[hidden],#camR[hidden],#camL[hidden],.camBot[hidden]{display:none}
+#camR{max-width:calc(100% - 32px);max-height:calc(100% - 190px);object-fit:contain;border-radius:16px}
+#camN{position:absolute;font:700 150px/1 Fraunces,Georgia,serif;text-shadow:0 4px 24px #0009;pointer-events:none}
+.camTop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 14px;background:linear-gradient(#0009,#0000)}
+.camTop>button{width:46px;height:46px;border-radius:50%;border:0;background:#0007;color:#fff;font-size:22px;cursor:pointer}
+.camT{display:flex;gap:4px;background:#0007;border-radius:999px;padding:4px}
+.camT button{min-height:38px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:#fff;font-weight:700;cursor:pointer}
+.camT button[aria-pressed=true]{background:#fff;color:#000}
+.camLook{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+.camLook>div{width:54px;border-radius:12px;overflow:hidden;border:2px solid #fff;background:#fff}
+.camBot{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px 16px max(24px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#000a)}
+#camS{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:#fff5;cursor:pointer}
+#camB2 .btn{background:#fff;color:#000;border-color:#fff}#camB2 .btn.ghost{background:transparent;color:#fff}
+#camMsg{position:absolute;bottom:128px;left:16px;right:16px;text-align:center;margin:0;font-size:15px;font-weight:600;text-shadow:0 1px 6px #000}
+</style>
 </section>
 
 <style>
@@ -437,7 +469,7 @@ function renderLook(){build();const box=$('#look');
  <p class="small">Proporción de color aproximada en el cuerpo (regla 60-30-10).</p>
  ${p.map(x=>`<div class="row">${thumb(x)}<div><h3>${esc(x.name)}${x===b?'<span class="tag">principal</span>':''}</h3><p>${esc(CN[x.cat]||'')} · ${esc(colorTxt(x))}</p><p>${esc(why(b,x))}</p></div></div>`).join('')}
  ${looks.miss.length?`<div class="miss">Para completar el look te falta: ${looks.miss.map(c=>esc(CN[c].toLowerCase())).join(', ')}.</div>`:''}
- ${L.p.length>1?`<div class="bar" style="margin-top:16px"><button class="btn" id="shareFoto" data-share="foto" style="flex:1 1 200px">Compartir con mi foto</button><button class="btn ghost" id="shareBtn" data-share="1" style="flex:1 1 160px">Solo las prendas</button></div><p class="small" id="shareSt" role="status" style="margin:6px 0 0">Tómate una foto en el espejo con este look y arma tu historia.</p>`:''}
+ ${L.p.length>1?`<div class="bar" style="margin-top:16px"><button class="btn" id="selfieBtn" data-share="cam" style="flex:1 1 100%">📸 Tomarme una selfie con este look</button><button class="btn ghost" id="shareFoto" data-share="foto" style="flex:1 1 150px">Usar foto de galería</button><button class="btn ghost" id="shareBtn" data-share="1" style="flex:1 1 150px">Solo las prendas</button></div><p class="small" id="shareSt" role="status" style="margin:6px 0 0">Tómate una selfie en el espejo, o apoya el teléfono y usa el temporizador para salir de cuerpo completo.</p>`:''}
  <div class="alts">${looks.length>1?looks.map((l,i)=>`<button class="chip" data-a="${i}" aria-pressed="${i===alt}">Opción ${i+1} · ${Math.round(l.s*100)}%</button>`).join(''):''}</div>
  ${L.p.length>1&&L.s<.55?'<p class="tip">Este estilo no encaja muy bien con lo que tienes. Prueba "Automático" o agrega más prendas.</p>':''}`;
  renderWheel(L.p)}
@@ -474,9 +506,9 @@ function show(v){if(v==='add'&&lleno())v='pro';['mix','closet','add','pro'].forE
 $('#t-mix').onclick=()=>show('mix');$('#t-closet').onclick=()=>show('closet');$('#t-add').onclick=()=>{openEd(null);show('add')};
 $('#rail').onclick=e=>{const t=e.target.closest('[data-id]');if(t){base=t.dataset.id;alt=0;renderRail();renderLook()}};
 $('#styles').onclick=e=>{const t=e.target.closest('[data-s]');if(t){sty=t.dataset.s;alt=0;renderRail();renderLook()}};
-$('#look').onclick=e=>{const t=e.target.closest('[data-a]');if(t){alt=+t.dataset.a;renderLook()}const sh=e.target.closest('[data-share]');if(sh){if(sh.dataset.share==='foto')$('#selfie').click();else compartir()}};
+$('#look').onclick=e=>{const t=e.target.closest('[data-a]');if(t){alt=+t.dataset.a;renderLook()}const sh=e.target.closest('[data-share]');if(sh){if(sh.dataset.share==='cam')abrirCam();else if(sh.dataset.share==='foto')$('#selfie').click();else compartir()}};
 $('#selfie').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);
- try{const im=await cargar(u);await compartir(L=>historiaFoto(L,im),'#shareFoto','Compartir con mi foto')}
+ try{const im=await cargar(u);await compartir(L=>historiaFoto(L,im),'#shareFoto','Usar foto de galería')}
  catch(_){$('#shareSt').textContent='No se pudo abrir esa foto. Prueba con otra.'}finally{URL.revokeObjectURL(u)}};
 
 /* ---- comparte tu look: imagen 1080x1920 para historias ---- */
@@ -520,12 +552,46 @@ async function historia(L){
  c.font='400 28px '+SAN;c.fillStyle=MUT;c.fillText('por @theplottyworks',W/2-120,1866);
  return new Promise((ok,no)=>cv2.toBlob(b=>b?ok(b):no(new Error('blob')),'image/png'))}
 function bajar(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mi-look-plotty-closet.'+(blob.type==='image/jpeg'?'jpg':'png');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function compartirBlob(blob){const ext=blob.type==='image/jpeg'?'jpg':'png',f=new File([blob],'mi-look-plotty-closet.'+ext,{type:blob.type}),g='Imagen guardada en tus descargas. Súbela a tu historia.';
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Mi look armado con Plotty Closet ✨ @theplottyworks'});return''}catch(e){if(e&&e.name==='AbortError')return'';bajar(blob);return g}}
+ bajar(blob);return g}
 async function compartir(hacer=historia,sel='#shareBtn',txt='Solo las prendas'){const L=looks[alt],b=$(sel),st=$('#shareSt');if(!L||!b)return;b.disabled=true;b.textContent='Creando tu imagen…';
- try{const blob=await hacer(L),ext=blob.type==='image/jpeg'?'jpg':'png',f=new File([blob],'mi-look-plotty-closet.'+ext,{type:blob.type});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Mi look armado con Plotty Closet ✨ @theplottyworks'});st.textContent=''}catch(e){if(e&&e.name==='AbortError')st.textContent='';else{bajar(blob);st.textContent='Imagen guardada en tus descargas. Súbela a tu historia.'}}}
-  else{bajar(blob);st.textContent='Imagen guardada en tus descargas. Súbela a tu historia.'}}
+ try{st.textContent=await compartirBlob(await hacer(L))}
  catch(_){st.textContent='No se pudo crear la imagen. Intenta otra vez.'}
  b.disabled=false;b.textContent=txt}
+
+/* ---- selfie con el look: cámara dentro de la app (frontal o trasera, con temporizador) ---- */
+let camS=null,camFront=true,camTimer=+(LS.get('pc-timer')||0),camBlob=null,camBusy=false;const camV=$('#camV'),espera=ms=>new Promise(r=>setTimeout(r,ms));
+function marcarTimer(){document.querySelectorAll('#camT [data-t]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===camTimer))}
+async function camStart(){camStop();$('#camMsg').textContent='';
+ try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFront?'user':'environment',width:{ideal:1920},height:{ideal:1920}},audio:false});
+  if($('#cam').hidden){camStop();return false}camV.srcObject=camS;camV.classList.toggle('esp',camFront);await camV.play().catch(()=>{});return true}
+ catch(_){return false}}
+function camStop(){if(camS){camS.getTracks().forEach(t=>t.stop());camS=null}camV.srcObject=null}
+function modoCam(m){camV.hidden=m!==1;$('#camR').hidden=m!==2;$('#camB1').hidden=m!==1;$('#camB2').hidden=m!==2;$('#camL').hidden=m!==1;
+ $('#camT').style.visibility=$('#camF').style.visibility=m===1?'':'hidden';$('#camN').textContent=''}
+function soltarR(){const r=$('#camR');if(r.src.startsWith('blob:'))URL.revokeObjectURL(r.src);r.removeAttribute('src');camBlob=null}
+async function abrirCam(){const L=looks[alt];if(!L)return;
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$('#shareSt').textContent='Este navegador no permite usar la cámara aquí. Toca "Usar foto de galería" y tómate la foto desde ahí.';return}
+ $('#camL').innerHTML=[...L.p].sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)).map(x=>`<div>${thumb(x)}</div>`).join('');
+ soltarR();marcarTimer();modoCam(1);$('#cam').hidden=false;document.body.style.overflow='hidden';
+ if(!await camStart()&&!$('#cam').hidden){cerrarCam();$('#shareSt').textContent='No pude abrir la cámara. Dale permiso de cámara a la app o toca "Usar foto de galería".'}}
+function cerrarCam(){camStop();camBusy=false;$('#cam').hidden=true;document.body.style.overflow='';soltarR()}
+$('#camX').onclick=cerrarCam;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cam').hidden)cerrarCam()});
+$('#camF').onclick=async()=>{if(camBusy)return;camFront=!camFront;if(!await camStart()&&!$('#cam').hidden){camFront=!camFront;await camStart()}};
+$('#camT').onclick=e=>{const t=e.target.closest('[data-t]');if(!t)return;camTimer=+t.dataset.t;LS.set('pc-timer',String(camTimer));marcarTimer()};
+$('#camS').onclick=async()=>{if(camBusy||!camS)return;camBusy=true;
+ for(let i=camTimer;i>0;i--){$('#camN').textContent=i;await espera(1000);if(!camS){camBusy=false;return}}
+ $('#camN').textContent='';const w=camV.videoWidth,h=camV.videoHeight;if(!w||!h){camBusy=false;return}
+ const f=document.createElement('canvas');f.width=w;f.height=h;const g=f.getContext('2d');if(camFront){g.translate(w,0);g.scale(-1,1)}g.drawImage(camV,0,0,w,h);
+ camStop();modoCam(2);$('#camMsg').textContent='Creando tu imagen…';
+ try{camBlob=await historiaFoto(looks[alt],f);$('#camR').src=URL.createObjectURL(camBlob);$('#camMsg').textContent=''}
+ catch(_){$('#camMsg').textContent='No se pudo crear la imagen. Toca Repetir.'}
+ camBusy=false};
+$('#camRep').onclick=async()=>{soltarR();modoCam(1);await camStart()};
+$('#camG').onclick=()=>{if(camBlob){bajar(camBlob);$('#camMsg').textContent='Imagen guardada en tus descargas.'}};
+$('#camSh').onclick=async()=>{if(camBlob)$('#camMsg').textContent=await compartirBlob(camBlob)};
 
 /* historia con la foto de ella usando el look */
 async function prenda(c,it,x,y,T,principal){
