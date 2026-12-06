@@ -413,12 +413,12 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
   </div>
 <script>
 {
-const CATS=[['top','Camisa','Camisa'],['blouse','Blusa','Blusa'],['print','Blusa estampada','Blusa estampada'],['sweater','Sweater cerrado','Sweater'],['bottom','Pantalón / jeans','Pantalón'],['skirt','Falda','Falda'],['dress','Vestido','Vestido'],['outer','Chaqueta','Chaqueta'],['shoes','Zapatos','Zapatos'],['hat','Sombrero / gorra','Sombrero'],['belt','Cinturón','Cinturón'],['acc','Accesorio / bolso','Accesorio']];
+const CATS=[['top','Camisa','Camisa'],['blouse','Blusa','Blusa'],['print','Blusa estampada','Blusa estampada'],['sweater','Sweater cerrado','Sweater'],['bottom','Pantalón / jeans','Pantalón'],['skirt','Falda','Falda'],['dress','Vestido corto','Vestido corto'],['maxi','Vestido largo','Vestido largo'],['outer','Chaqueta','Chaqueta'],['shoes','Zapatos','Zapatos'],['hat','Sombrero / gorra','Sombrero'],['belt','Cinturón','Cinturón'],['acc','Accesorio / bolso','Accesorio']];
 const CN={},SH={};CATS.forEach(c=>{CN[c[0]]=c[1];SH[c[0]]=c[2]});
-const ORDER=['hat','outer','sweater','top','blouse','print','dress','belt','bottom','skirt','shoes','acc'];
-const W={hat:8,outer:22,sweater:32,top:32,blouse:32,print:32,dress:58,belt:4,bottom:30,skirt:30,shoes:10,acc:6},W_=W;
+const ORDER=['hat','outer','sweater','top','blouse','print','dress','maxi','belt','bottom','skirt','shoes','acc'];
+const W={hat:8,outer:22,sweater:32,top:32,blouse:32,print:32,dress:58,maxi:64,belt:4,bottom:30,skirt:30,shoes:10,acc:6},W_=W;
 /* en qué lugar del look va cada tipo: blusa estampada y sweater ocupan el lugar de la camisa */
-const SLOT={top:'top',blouse:'top',print:'top',sweater:'top',bottom:'bottom',skirt:'bottom',dress:'dress',outer:'outer',shoes:'shoes',hat:'hat',belt:'belt',acc:'acc'};
+const SLOT={top:'top',blouse:'top',print:'top',sweater:'top',bottom:'bottom',skirt:'bottom',dress:'dress',maxi:'dress',outer:'outer',shoes:'shoes',hat:'hat',belt:'belt',acc:'acc'};
 const STY=[['auto','Automático','Busca la armonía más fuerte para tu pieza: la opción segura y bonita.'],
 ['min','Minimalista','Tu pieza manda y el resto son neutros y tonos tierra: limpio, sobrio, atemporal.'],
 ['clash','Clash fashion','Choque de colores intensos y opuestos a propósito. Atrevido, editorial.'],
@@ -426,7 +426,7 @@ const STY=[['auto','Automático','Busca la armonía más fuerte para tu pieza: l
 ['ana','Análogo','Colores vecinos en el círculo (amarillo, naranja, tierra): armonía suave.'],
 ['mono','Monocromático','Un solo tono en distintas intensidades. Elegante y alargador.'],
 ['tri','Triádico','Tres colores repartidos en el círculo: vibrante pero balanceado.']];
-const ICON={blouse:'M32 16 42 12Q50 22 58 12L68 16 86 30 76 42 68 36 72 88H28L32 36 24 42 14 30Z',skirt:'M36 12H64L82 88H18Z',top:'M30 18 42 12Q50 21 58 12L70 18 88 34 78 46 70 40V88H30V40L22 46 12 34Z',bottom:'M30 10H70L76 90H56L50 42 44 90H24Z',shoes:'M12 74V64Q14 50 28 50L44 53Q58 61 78 62Q90 64 89 74Z',hat:'M30 54Q30 26 50 26Q70 26 70 54ZM10 58Q50 48 90 58Q50 68 10 58Z',outer:'M28 14 42 10 50 30 58 10 72 14 90 40 80 50 74 44V90H54L50 34 46 90H26V44L20 50 10 40Z',dress:'M40 10H60L58 30 78 88H22L42 30Z',acc:'M24 42H76L70 86H30ZM38 42Q38 22 50 22Q62 22 62 42H57Q57 28 50 28Q43 28 43 42Z',
+const ICON={maxi:'M40 8H60L58 28 74 94H26L42 28Z',blouse:'M32 16 42 12Q50 22 58 12L68 16 86 30 76 42 68 36 72 88H28L32 36 24 42 14 30Z',skirt:'M36 12H64L82 88H18Z',top:'M30 18 42 12Q50 21 58 12L70 18 88 34 78 46 70 40V88H30V40L22 46 12 34Z',bottom:'M30 10H70L76 90H56L50 42 44 90H24Z',shoes:'M12 74V64Q14 50 28 50L44 53Q58 61 78 62Q90 64 89 74Z',hat:'M30 54Q30 26 50 26Q70 26 70 54ZM10 58Q50 48 90 58Q50 68 10 58Z',outer:'M28 14 42 10 50 30 58 10 72 14 90 40 80 50 74 44V90H54L50 34 46 90H26V44L20 50 10 40Z',dress:'M40 10H60L58 30 78 88H22L42 30Z',acc:'M24 42H76L70 86H30ZM38 42Q38 22 50 22Q62 22 62 42H57Q57 28 50 28Q43 28 43 42Z',
  print:'M30 18 42 12Q50 21 58 12L70 18 88 34 78 46 70 40V88H30V40L22 46 12 34ZM37 52a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM54 60a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM40 74a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM56 80a3 3 0 1 0 6 0a3 3 0 1 0-6 0Z',
  sweater:'M32 14 44 10Q50 16 56 10L68 14 86 30 90 84H78L72 42V90H28V42L22 84H10L14 30Z',
  belt:'M6 42H56V58H6ZM84 42H94V58H84ZM56 34H84V66H56ZM62 40H78V60H62Z'};
@@ -459,7 +459,7 @@ function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('plotty-
  r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function tx(mode,fn){return new Promise((res,rej)=>{const t=idb.transaction(STORE,mode),q=fn(t.objectStore(STORE));
  t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
-function toItem(r){const h2=/^#[0-9a-f]{6}$/i.test(r.hex2)?r.hex2:'';return{oc:Array.isArray(r.oc)?[...new Set(r.oc.filter(k=>k&&ON[k]))]:[],orig:r.orig instanceof Blob?r.orig:null,id:String(r.id),cat:r.cat==='bottom'&&/falda|skirt/i.test(r.name||'')?'skirt':r.cat==='top'&&/blusa/i.test(r.name||'')?'blouse':CN[r.cat]?r.cat:'acc',hex:okHex(r.hex),hex2:h2,cn:String(r.cn||'').slice(0,30),cn2:h2?String(r.cn2||'').slice(0,30):'',name:String(r.name||'Prenda').slice(0,40),t:+r.t||0,photo:r.photo instanceof Blob?r.photo:null,img:r.photo instanceof Blob?URL.createObjectURL(r.photo):''}}
+function toItem(r){const h2=/^#[0-9a-f]{6}$/i.test(r.hex2)?r.hex2:'';return{oc:Array.isArray(r.oc)?[...new Set(r.oc.filter(k=>k&&ON[k]))]:[],orig:r.orig instanceof Blob?r.orig:null,id:String(r.id),cat:r.cat==='bottom'&&/falda|skirt/i.test(r.name||'')?'skirt':r.cat==='top'&&/blusa/i.test(r.name||'')?'blouse':r.cat==='dress'&&/largo|maxi/i.test(r.name||'')?'maxi':CN[r.cat]?r.cat:'acc',hex:okHex(r.hex),hex2:h2,cn:String(r.cn||'').slice(0,30),cn2:h2?String(r.cn2||'').slice(0,30):'',name:String(r.name||'Prenda').slice(0,40),t:+r.t||0,photo:r.photo instanceof Blob?r.photo:null,img:r.photo instanceof Blob?URL.createObjectURL(r.photo):''}}
 const toRec=i=>({id:i.id,cat:i.cat,hex:i.hex,hex2:i.hex2||'',cn:i.cn||'',cn2:i.cn2||'',name:i.name,t:i.t,photo:i.photo||null,orig:i.orig||null,oc:i.oc||[]});
 
 function hsl(hex){hex=okHex(hex);let r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
@@ -730,7 +730,7 @@ $('#looksPro').onclick=irLooksPro;
 $('#vaciar').onclick=e=>{const b=e.target;if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='¿Seguro? Toca otra vez';return}
  semana=semana.map(()=>null);guardarLooks();b.classList.remove('warn');b.textContent='Vaciar la semana';renderLooks()};
 /* ---- colorimetría personal ---- */
-const CARA={top:1,blouse:1,print:1,sweater:1,outer:1,hat:1,dress:1};
+const CARA={top:1,blouse:1,print:1,sweater:1,outer:1,hat:1,dress:1,maxi:1};
 const EST={
  pri:{n:'Primavera',sub:'cálida y luminosa',d:'Tu piel tiene subtono cálido y tus rasgos son claros y luminosos. Te favorecen los colores cálidos, alegres y limpios, como un jardín en primavera.',
   si:[['coral','#f4806b'],['durazno','#f7b99a'],['amarillo cálido','#f6c945'],['verde manzana','#8cc84b'],['turquesa','#2bb3b1'],['celeste cálido','#7fc6e4'],['salmón','#f59a7f'],['naranja claro','#f6a04d'],['camel claro','#c9a274'],['marfil','#f6efdc'],['aqua','#4fb6c9'],['rosa cálido','#f28fa0']],
