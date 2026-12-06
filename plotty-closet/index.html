@@ -101,6 +101,7 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
     <button class="btn" id="instBtn" hidden>Instalar</button>
     <button class="btn ghost" id="instNo">Ahora no</button>
   </div>
+  <div id="colorCta"></div>
   <div id="hoy" hidden></div>
   <p class="step">1 · ¿Para qué es?</p>
   <div class="chips" id="occs"></div>
@@ -224,6 +225,57 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
   <div class="grp"><h2>Mi semana</h2><div class="week" id="week"></div>
     <div class="bar"><button class="btn ghost" id="vaciar" hidden>Vaciar la semana</button></div></div>
   <div class="grp"><h2>Favoritos <span class="small" id="nfav"></span></h2><div id="favs"></div></div>
+</section>
+
+<style>
+#colorCta .cta{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 12px;padding:14px 16px;border-radius:18px;background:linear-gradient(120deg,#f6d9c9,#e6dcf3);color:#2b2622}
+#colorCta .cta p{margin:0;flex:1 1 220px;font-size:15px}#colorCta .cta strong{display:block;font-size:16px}
+#colorCta .cta .btn{background:#2b2622;color:#fbf8f4;border-color:#2b2622}
+#colorCta .ya{font-size:14px;margin:0 0 10px;color:var(--mut)}#colorCta .ya button{border:0;background:none;color:var(--acc);font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+.opt{background:var(--card);border-radius:20px;padding:16px;margin-top:12px;border:1.5px solid var(--line)}.opt h2{font-size:22px;margin-bottom:6px}.opt ul{margin:8px 0 12px;padding-left:1.2em}.opt li{margin-bottom:4px}
+.q{margin-top:18px}.q>p{font-weight:700;margin:0 0 8px}
+.pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px 10px;margin-top:10px}
+.pal1{text-align:center;font-size:13px;font-weight:600;line-height:1.25}.pal1 i{display:block;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px #0002;margin:0 auto 5px;width:100%;max-width:72px}
+.pals.no .pal1 i{max-width:52px;opacity:.85}
+.est{background:var(--card);border-radius:24px;padding:20px;border:1.5px solid var(--ink)}.est h2{font-size:clamp(40px,9vw,56px)}.est .sub{color:var(--acc);font-weight:700;margin:2px 0 8px}.est p{margin:0}
+#cRes h3{font-size:22px;margin:22px 0 0}
+.fx{font-size:13px!important;font-weight:600}.fx.si{color:light-dark(#2f7d4f,#7fd19e)!important}.fx.no{color:var(--acc)!important}
+#ccv{max-width:100%;max-height:62vh;border-radius:14px;cursor:crosshair;touch-action:manipulation}
+#cPaso{font-size:17px;color:var(--ink)}
+</style>
+<section class="view wrap" id="v-color" hidden>
+  <h1 class="ttl">Tus colores</h1>
+  <div id="cIntro">
+    <p class="lead">Descubre tu estación (primavera, verano, otoño o invierno) y qué colores te iluminan la cara. Después, la app arma tus looks con esos colores.</p>
+    <div class="opt">
+      <h2>✍️ Responde 6 preguntas</h2>
+      <p class="small" style="margin:0 0 12px">Toma unos 2 minutos. Ten un espejo cerca y, si puedes, ponte junto a una ventana.</p>
+      <button class="btn" id="cQ">Empezar el test</button>
+    </div>
+    <div class="opt">
+      <h2>📸 Con foto (opcional)</h2>
+      <p class="small" style="margin:0">La foto ayuda a leer el tono de tu piel y tu cabello. Para que salga bien:</p>
+      <ul class="small"><li>Luz natural, de día y de frente a una ventana. Sin flash ni focos.</li><li>Sostén una <b>hoja blanca</b> junto a tu cara: con ella la app corrige el color de la luz.</li><li>Cara lavada o con poco maquillaje, y el cabello a la vista.</li></ul>
+      <div class="pick">
+        <label class="btn ghost">Tomar foto<input type="file" accept="image/*" capture="user" id="cfCam" hidden></label>
+        <label class="btn ghost">Elegir de la galería<input type="file" accept="image/*" id="cfGal" hidden></label>
+      </div>
+      <p class="small" style="margin:10px 0 0">Tu foto no se guarda ni sale de tu teléfono.</p>
+    </div>
+  </div>
+  <div id="cFoto" hidden>
+    <p class="step" id="cPaso"></p>
+    <div class="prev"><canvas id="ccv"></canvas></div>
+    <p class="small" id="cfSt" role="status"></p>
+    <div class="bar"><button class="btn ghost" id="cRedo">Volver a marcar</button><button class="btn ghost" id="cSin">Seguir sin foto</button></div>
+  </div>
+  <form id="cQuiz" hidden>
+    <p class="small" id="cNota" style="margin:0"></p>
+    <div id="cPreg"></div>
+    <div class="bar" style="margin-top:20px"><button class="btn" type="submit">Ver mi resultado</button><button class="btn ghost" type="button" id="cCancel">Cancelar</button></div>
+    <p class="small" id="cqSt" role="status"></p>
+  </form>
+  <div id="cRes" hidden></div>
 </section>
 
 <style>
@@ -506,6 +558,7 @@ function puntuar(p,b,req){let t=0,k=0;for(let i=0;i<p.length;i++)for(let j=i+1;j
  if(occ==='trabajo')s+=.06*(1-cols/p.length)-(cols>2?.1*(cols-2):0);
  else if(occ==='fiesta')s+=cols>=2?.05:-.04;
  else if(occ==='cita')s-=cols>3?.08:0;
+ if(miColor)p.forEach(x=>{if(CARA[x.cat]){const f=favorece(x.hex);s+=f==='si'?.04:f==='no'?-.07:0}});
  return clamp(s)}
 function build(){PC=new Map();
  if(fijo){const p=fijo.ids.map(byId).filter(Boolean);looks=p.length?[{p,s:p.length>1?puntuar(p,p[0],reqDe(p[0])):0}]:[];looks.miss=[];alt=0;if(p.length){base=p[0].id;return}fijo=null}
@@ -553,7 +606,7 @@ function renderLook(){build();const box=$('#look');
  <div class="pal" aria-hidden="true">${p.map(x=>x.hex2?`<i style="flex:${(W[x.cat]||8)*.65};background:${okHex(x.hex)}"></i><i style="flex:${(W[x.cat]||8)*.35};background:${okHex(x.hex2)}"></i>`:`<i style="flex:${W[x.cat]||8};background:${okHex(x.hex)}"></i>`).join('')}</div>
  <p class="small">Proporción de color aproximada en el cuerpo (regla 60-30-10).</p>
  ${items.length&&L.p.length>1?`<div class="bar" style="margin:12px 0 4px"><button class="btn${fv?'':' ghost'}" data-fav style="flex:1 1 140px" aria-pressed="${!!fv}">${fv?'♥ Guardado':'♡ Guardar'}</button><button class="btn ghost" data-agendar style="flex:1 1 140px">📅 Mi semana</button></div><p class="small" id="favSt" role="status" style="margin:0"></p>`:''}
- ${p.map(x=>`<div class="row">${thumb(x)}<div><h3>${esc(x.name)}${x===b?'<span class="tag">principal</span>':''}</h3><p>${esc(CN[x.cat]||'')} · ${esc(colorTxt(x))}</p><p>${esc(why(b,x))}</p></div></div>`).join('')}
+ ${p.map(x=>`<div class="row">${thumb(x)}<div><h3>${esc(x.name)}${x===b?'<span class="tag">principal</span>':''}</h3><p>${esc(CN[x.cat]||'')} · ${esc(colorTxt(x))}</p><p>${esc(why(b,x))}</p>${fxTxt(x)}</div></div>`).join('')}
  ${looks.miss.length?`<div class="miss">Para completar el look te falta: ${looks.miss.map(c=>esc(CN[c].toLowerCase())).join(', ')}.</div>`:''}
  ${L.p.length>1?`<div class="bar" style="margin-top:16px"><button class="btn" id="selfieBtn" data-share="cam" style="flex:1 1 100%">📸 Tomarme una selfie con este look</button><button class="btn ghost" id="shareFoto" data-share="foto" style="flex:1 1 150px">Usar foto de galería</button><button class="btn ghost" id="shareBtn" data-share="1" style="flex:1 1 150px">Solo las prendas</button></div><p class="small" id="shareSt" role="status" style="margin:6px 0 0">Tómate una selfie en el espejo, o apoya el teléfono y usa el temporizador para salir de cuerpo completo.</p>`:''}
  <div class="alts">${fijo?'<button class="chip" data-otros>Ver más opciones con esta prenda</button>':''}${looks.length>1?looks.map((l,i)=>`<button class="chip" data-a="${i}" aria-pressed="${i===alt}">Opción ${i+1} · ${Math.round(l.s*100)}%</button>`).join(''):''}</div>
@@ -621,6 +674,112 @@ $('#v-looks').onclick=e=>{const v=e.target.closest('[data-ver]'),a=e.target.clos
  else if(d)elegirDia(+d.dataset.day)};
 $('#vaciar').onclick=e=>{const b=e.target;if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='¿Seguro? Toca otra vez';return}
  semana=semana.map(()=>null);guardarLooks();b.classList.remove('warn');b.textContent='Vaciar la semana';renderLooks()};
+/* ---- colorimetría personal ---- */
+const CARA={top:1,print:1,sweater:1,outer:1,hat:1,dress:1};
+const EST={
+ pri:{n:'Primavera',sub:'cálida y luminosa',d:'Tu piel tiene subtono cálido y tus rasgos son claros y luminosos. Te favorecen los colores cálidos, alegres y limpios, como un jardín en primavera.',
+  si:[['coral','#f4806b'],['durazno','#f7b99a'],['amarillo cálido','#f6c945'],['verde manzana','#8cc84b'],['turquesa','#2bb3b1'],['celeste cálido','#7fc6e4'],['salmón','#f59a7f'],['naranja claro','#f6a04d'],['camel claro','#c9a274'],['marfil','#f6efdc'],['aqua','#4fb6c9'],['rosa cálido','#f28fa0']],
+  no:[['negro','#111111'],['gris oscuro','#4a4a4a'],['borgoña','#5e1626'],['morado oscuro','#3f2257'],['blanco óptico','#ffffff']]},
+ ver:{n:'Verano',sub:'fría y suave',d:'Tu piel tiene subtono frío y tus rasgos son suaves, de poco contraste. Te favorecen los colores fríos, empolvados y suaves, como un cielo de verano.',
+  si:[['rosa empolvado','#e5a9b6'],['lavanda','#b9a7d9'],['azul cielo','#8fb3df'],['gris azulado','#8a9bb0'],['menta suave','#a9d8c6'],['malva','#b07ea0'],['frambuesa','#c85a7c'],['marino suave','#3b4f7a'],['gris perla','#c9ccd2'],['blanco suave','#f3f2ee'],['ciruela','#7d4a6e'],['verde agua','#7cc4b8']],
+  no:[['naranja','#f07a22'],['mostaza','#d4a017'],['negro','#111111'],['café dorado','#8a5a24'],['verde limón','#b5d335']]},
+ oto:{n:'Otoño',sub:'cálida y profunda',d:'Tu piel tiene subtono cálido y tus rasgos son profundos. Te favorecen los colores cálidos, tierra e intensos, como las hojas en otoño.',
+  si:[['mostaza','#d4a017'],['terracota','#c4622d'],['verde oliva','#6b6b2a'],['chocolate','#4a2c1d'],['camel','#b98b55'],['óxido','#a8471e'],['verde botella','#1f4d33'],['petróleo','#1f5f66'],['crema','#f1e6cc'],['durazno tostado','#d98a5f'],['khaki','#c3b091'],['vino cálido','#7a2630']],
+  no:[['rosa chicle','#f48fc0'],['fucsia','#d61f84'],['azul rey','#2846c4'],['negro puro','#111111'],['blanco óptico','#ffffff'],['lavanda','#c3a6e0'],['gris frío','#9aa3ad']]},
+ inv:{n:'Invierno',sub:'fría e intensa',d:'Tu piel tiene subtono frío y tus rasgos tienen mucho contraste. Te favorecen los colores fríos, puros e intensos, como una noche de invierno.',
+  si:[['negro','#111111'],['blanco puro','#ffffff'],['rojo','#c8102e'],['azul rey','#2846c4'],['fucsia','#d61f84'],['esmeralda','#008a5e'],['morado','#6b2fa0'],['azul marino','#1f2a4a'],['gris carbón','#36393f'],['rosa hielo','#f3d3e0'],['turquesa','#00a3ad'],['vino frío','#6d1a3a']],
+  no:[['naranja','#f07a22'],['mostaza','#d4a017'],['camel','#b98b55'],['café dorado','#8a5a24'],['durazno','#f7b99a'],['beige','#d9c3a0']]}};
+const CQ=[
+ ['venas','Mira las venas de tu muñeca con luz natural. ¿De qué color se ven?',[['c','Verdes'],['f','Azules o moradas'],['n','No sé / de los dos']]],
+ ['joya','¿Qué joyería te ilumina más la cara?',[['c','Dorada'],['f','Plateada'],['n','Las dos por igual']]],
+ ['blanco','Junto a tu cara, ¿qué blanco te queda mejor?',[['f','Blanco puro, brillante'],['c','Blanco hueso o crema'],['n','No noto diferencia']]],
+ ['piel','Tu tono de piel',[['0','Clara'],['1','Media'],['2','Morena'],['3','Oscura']]],
+ ['pelo','Tu color de cabello natural',[['negro','Negro'],['cosc','Castaño oscuro'],['ccla','Castaño claro'],['rubio','Rubio'],['cobre','Cobrizo / pelirrojo'],['cana','Canoso']]],
+ ['ojos','Tus ojos',[['cosc','Café oscuro'],['miel','Café claro o miel'],['verde','Verdes o avellana'],['azul','Azules o grises']]]];
+const limpiaColor=c=>c&&EST[c.est]&&c.r&&typeof c.r==='object'?{est:c.est,r:Object.fromEntries(CQ.map(q=>[q[0],q[2].some(o=>o[0]===c.r[q[0]])?c.r[q[0]]:''])),foto:['c','f','n'].includes(c.foto)?c.foto:'',t:+c.t||0}:null;
+let miColor=null;try{miColor=limpiaColor(JSON.parse(LS.get('pc-color')||'null'))}catch(_){}
+const guardarColor=()=>LS.set('pc-color',miColor?JSON.stringify(miColor):'');
+const PALAB={};for(const k in EST)PALAB[k]={si:EST[k].si.map(c=>lab(...hexRgb(c[1]))),no:EST[k].no.map(c=>lab(...hexRgb(c[1])))};
+function favorece(hex){if(!miColor)return null;const P=PALAB[miColor.est],L=lab(...hexRgb(hex)),m=a=>Math.min(...a.map(c=>dE(c,L))),dP=m(P.si),dN=m(P.no);
+ if(dP<20&&dP<=dN)return'si';if(dN<16&&dN<dP)return'no';return null}
+function fxTxt(x){if(!miColor||!CARA[x.cat])return'';const f=favorece(x.hex);
+ return f==='si'?'<p class="fx si">✓ De tu paleta: te ilumina la cara</p>':f==='no'?'<p class="fx no">⚠ Cerca de la cara puede apagarte. Úsalo con algo de tu paleta encima o junto al rostro.</p>':''}
+function estacion(r,ft){let t=0;['venas','joya','blanco'].forEach(k=>{if(r[k]==='c')t++;else if(r[k]==='f')t--});
+ if(ft==='c')t+=1.5;else if(ft==='f')t-=1.5;if(r.pelo==='cobre')t+=1;if(r.ojos==='azul')t-=.5;else if(r.ojos==='miel'||r.ojos==='verde')t+=.5;
+ const warm=t>0||(t===0&&r.ojos!=='azul'&&r.pelo!=='cana');
+ const HP={negro:3,cosc:2,ccla:1,rubio:0,cobre:1,cana:1},OJ={cosc:2,miel:1,verde:1,azul:0},piel=+r.piel,pelo=HP[r.pelo],val=piel+pelo+OJ[r.ojos],con=Math.abs(pelo-piel);
+ if(warm)return val<=3||(con>=2&&val<=5&&piel<=1)?'pri':'oto';
+ return(val<=3&&con<=1)||(val<=4&&con===0)?'ver':'inv'}
+function renderCta(){const el=$('#colorCta');
+ el.innerHTML=miColor?`<p class="ya">🎨 Eres <b>${esc(EST[miColor.est].n)}</b>: tus looks dan prioridad a los colores que te favorecen. <button data-color>Ver mi paleta</button></p>`
+  :`<div class="cta"><p><strong>🎨 ¿Qué colores te favorecen?</strong>Haz tu test de colorimetría y descubre tu estación. Toma 2 minutos.</p><button class="btn" data-color>Descubrir mis colores</button></div>`}
+$('#colorCta').onclick=e=>{if(e.target.closest('[data-color]')){renderColor();show('color')}};
+let cResp={},cFt='',cMarcas=[];
+function vistaC(v){['cIntro','cFoto','cQuiz','cRes'].forEach(k=>$('#'+k).hidden=k!==v);scrollTo(0,0)}
+function renderColor(){if(miColor){pintarRes();vistaC('cRes')}else vistaC('cIntro')}
+function pintarPreg(){$('#cPreg').innerHTML=CQ.map(q=>`<div class="q"><p>${esc(q[1])}</p><div class="chips" data-q="${q[0]}">${q[2].map(o=>`<button type="button" class="chip" data-v="${o[0]}" aria-pressed="${cResp[q[0]]===o[0]}">${esc(o[1])}</button>`).join('')}</div></div>`).join('')}
+function abrirQuiz(nota){pintarPreg();$('#cNota').textContent=nota||'';$('#cqSt').textContent='';vistaC('cQuiz')}
+$('#cQ').onclick=()=>{cResp={};cFt='';abrirQuiz('')};
+$('#cPreg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=b.closest('[data-q]').dataset.q;cResp[k]=b.dataset.v;
+ b.parentNode.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('#cCancel').onclick=()=>renderColor();
+$('#cQuiz').onsubmit=e=>{e.preventDefault();const f=CQ.find(q=>!cResp[q[0]]);if(f){$('#cqSt').textContent='Te falta responder: '+f[1].toLowerCase();return}
+ miColor={est:estacion(cResp,cFt),r:{...cResp},foto:cFt,t:Date.now()};guardarColor();renderAll();pintarRes();vistaC('cRes')};
+/* foto con hoja blanca: la clienta toca la hoja, su mejilla y su cabello */
+const PASOS=[['hoja','1 · Toca la hoja blanca'],['piel','2 · Toca tu mejilla (donde no haya sombra ni brillo)'],['pelo','3 · Toca tu cabello']];
+const ccv=$('#ccv'),ccx=ccv.getContext('2d',{willReadFrequently:true}),cSrc=document.createElement('canvas'),cSx=cSrc.getContext('2d',{willReadFrequently:true});
+function pintarC(){ccx.drawImage(cSrc,0,0);const r=Math.max(10,ccv.width/40);
+ cMarcas.forEach((m,i)=>{ccx.beginPath();ccx.arc(m.x,m.y,r,0,Math.PI*2);ccx.lineWidth=r/3;ccx.strokeStyle='#fff';ccx.stroke();ccx.fillStyle='#c2573a';ccx.fill();
+  ccx.fillStyle='#fff';ccx.font=`700 ${Math.round(r*1.1)}px Inter,sans-serif`;ccx.textAlign='center';ccx.textBaseline='middle';ccx.fillText(i+1,m.x,m.y+1)});
+ $('#cPaso').textContent=cMarcas.length<3?PASOS[cMarcas.length][1]:'Listo'}
+function abrirFotoC(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(u);const k=Math.min(1,1100/Math.max(im.width,im.height));cSrc.width=ccv.width=Math.round(im.width*k);cSrc.height=ccv.height=Math.round(im.height*k);
+  cSx.drawImage(im,0,0,cSrc.width,cSrc.height);cMarcas=[];$('#cfSt').textContent='';pintarC();vistaC('cFoto')};
+ im.onerror=()=>URL.revokeObjectURL(u);im.src=u}
+$('#cfCam').onchange=abrirFotoC;$('#cfGal').onchange=abrirFotoC;
+$('#cRedo').onclick=()=>{cMarcas=[];$('#cfSt').textContent='';pintarC()};
+$('#cSin').onclick=()=>{cMarcas=[];cResp={};cFt='';abrirQuiz('')};
+function muestra(x,y){const r=Math.max(3,Math.round(cSrc.width/120)),d=cSx.getImageData(Math.max(0,x-r),Math.max(0,y-r),2*r+1,2*r+1).data,s=[0,0,0];let n=0;
+ for(let i=0;i<d.length;i+=4){s[0]+=d[i];s[1]+=d[i+1];s[2]+=d[i+2];n++}return s.map(v=>v/n)}
+function leerFoto(h,pi,pe){const Lh=lab(...h);
+ if(Lh[0]<45)return{err:'La hoja se ve muy oscura. Toma la foto con más luz natural, de frente a una ventana.'};
+ if(croma(Lh)>22)return{err:'Lo que tocaste no parece la hoja blanca, o la luz tiene mucho color. Toca la hoja otra vez.'};
+ const f=h.map(v=>235/Math.max(v,1)),cor=c=>c.map((v,i)=>Math.min(255,v*f[i])),P=lab(...cor(pi)),H=lab(...cor(pe)),hu=tono(P);
+ const ft=hu>=60?'c':hu<=50?'f':'n',piel=P[0]>70?'0':P[0]>58?'1':P[0]>44?'2':'3';
+ let pelo=H[0]<20?'negro':H[0]<31?'cosc':H[0]<50?'ccla':'rubio';const th=tono(H);
+ if(croma(H)>24&&H[0]>22&&th>15&&th<58)pelo='cobre';if(croma(H)<7&&H[0]>55)pelo='cana';
+ return{ft,piel,pelo}}
+ccv.onclick=e=>{if(cMarcas.length>=3)return;const r=ccv.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*ccv.width/r.width),y=Math.round((e.clientY-r.top)*ccv.height/r.height);
+ cMarcas.push({x,y,c:muestra(x,y)});pintarC();
+ if(cMarcas.length===1){const L=lab(...cMarcas[0].c);if(L[0]<45||croma(L)>22){const v=leerFoto(cMarcas[0].c,[0,0,0],[0,0,0]);$('#cfSt').textContent=v.err;cMarcas=[];setTimeout(pintarC,900);return}}
+ if(cMarcas.length===3){const v=leerFoto(cMarcas[0].c,cMarcas[1].c,cMarcas[2].c);if(v.err){$('#cfSt').textContent=v.err;return}
+  cFt=v.ft;cResp={piel:v.piel,pelo:v.pelo};
+  abrirQuiz('Con tu foto ya marqué tu tono de piel y tu cabello'+(v.ft==='c'?', y tu piel se ve de subtono cálido':v.ft==='f'?', y tu piel se ve de subtono frío':'')+'. Revisa que esté bien y responde lo demás.')}};
+function pintarRes(){const E=EST[miColor.est],sw=a=>a.map(c=>`<div class="pal1"><i style="background:${c[1]}"></i>${esc(c[0])}</div>`).join('');
+ const mias=items.filter(i=>CARA[i.cat]&&favorece(i.hex)==='si');
+ $('#cRes').innerHTML=`<div class="est"><span class="small">Tu estación</span><h2>${esc(E.n)}</h2><p class="sub">${esc(E.sub)}</p><p>${esc(E.d)}</p></div>
+ <h3>Tu paleta</h3><p class="small" style="margin:4px 0 0">Úsalos cerca de la cara: blusas, chaquetas, vestidos, aretes y bufandas.</p><div class="pals">${sw(E.si)}</div>
+ <h3>Mejor lejos de tu cara</h3><p class="small" style="margin:4px 0 0">No están prohibidos: úsalos en pantalones, faldas, zapatos o bolsos.</p><div class="pals no">${sw(E.no)}</div>
+ <h3>De tu armario, te favorecen</h3>${mias.length?`<div style="margin-top:10px">${mini(mias.slice(0,12))}</div>`:'<p class="small" style="margin:6px 0 0">Todavía no tienes blusas o chaquetas de tu paleta. ¡Ya sabes qué buscar en tu próxima compra!</p>'}
+ <div class="bar" style="margin-top:22px"><button class="btn" id="cLooks">Combinar con mis colores</button><button class="btn ghost" id="cShare">Compartir mi paleta</button><button class="btn ghost" id="cRep">Repetir el test</button></div>
+ <p class="small" id="cSt" role="status"></p>
+ <p class="small" style="margin-top:14px">La colorimetría es una guía, no una regla: si un color te hace sentir bien, úsalo.</p>`}
+$('#cRes').onclick=async e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='cLooks'){renderLook();show('mix')}
+ else if(t.id==='cRep'){cResp={...miColor.r};cFt='';vistaC('cIntro')}
+ else if(t.id==='cShare'){t.disabled=true;try{$('#cSt').textContent=await compartirBlob(await historiaColor())}catch(_){$('#cSt').textContent='No se pudo crear la imagen.'}t.disabled=false}};
+async function historiaColor(){try{await Promise.all([document.fonts.load('700 120px Fraunces'),document.fonts.load('600 30px Inter')])}catch(_){}
+ const E=EST[miColor.est],W=1080,H=1920,cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const c=cv2.getContext('2d');
+ const SER='Fraunces, Georgia, serif',SAN='Inter, system-ui, sans-serif',INK='#2b2622',MUT='#6f665e';
+ c.fillStyle='#fbf8f4';c.fillRect(0,0,W,H);c.textAlign='center';
+ c.fillStyle=MUT;c.font='600 40px '+SAN;c.fillText('Mi estación de color',W/2,230);
+ c.fillStyle=INK;c.font='700 150px '+SER;c.fillText(E.n,W/2,390);c.fillStyle='#c2573a';c.font='600 44px '+SAN;c.fillText(E.sub,W/2,460);
+ const R=105,cols=3,gx=300,gy=290,x0=W/2-gx,y0=620;
+ E.si.forEach((s,i)=>{const x=x0+(i%cols)*gx,y=y0+Math.floor(i/cols)*gy;c.beginPath();c.arc(x,y,R,0,Math.PI*2);c.fillStyle=s[1];c.fill();c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.12)';c.stroke();
+  c.fillStyle=INK;c.font='600 34px '+SAN;c.fillText(s[0],x,y+R+52)});
+ try{const ic=await cargar('icon-192.png');c.save();rr(c,W/2-210,1762,72,72,18);c.clip();c.drawImage(ic,W/2-210,1762,72,72);c.restore()}catch(_){}
+ c.textAlign='left';c.fillStyle=INK;c.font='600 46px '+SER;c.fillText('plotty closet',W/2-120,1810);c.font='400 28px '+SAN;c.fillStyle=MUT;c.fillText('por @theplottyworks',W/2-120,1848);
+ return new Promise((ok,no)=>cv2.toBlob(b=>b?ok(b):no(new Error('blob')),'image/png'))}
 $('#hoy').onclick=e=>{const v=e.target.closest('[data-ver]');if(v)verFav(favs.find(f=>f.id===v.dataset.ver))};
 const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -642,9 +801,9 @@ function renderRem(){let el=$('#rem');if(!el){el=document.createElement('p');el.
  const riesgo=ios&&!instalada(),ver=items.length>=(riesgo?3:5)&&dias>(riesgo?5:14);el.hidden=!ver;
  if(ver)el.innerHTML=(riesgo?'Estás usando la app sin instalar: Safari puede borrar tus prendas si pasas 7 días sin abrirla. Instálala y guarda un respaldo.':(last?'Hace más de dos semanas que no descargas un respaldo.':'Aún no tienes un respaldo de tus prendas.')+' Si borras los datos del navegador o cambias de teléfono, lo necesitarás.')+' <button id="remGo">Descargar respaldo</button>'}
 document.addEventListener('click',e=>{if(e.target.id==='remGo')$('#exp').click()});
-function renderAll(){renderRail();renderLook();renderCloset();renderPlan();renderLooks()}
+function renderAll(){renderRail();renderLook();renderCloset();renderPlan();renderLooks();renderCta()}
 
-function show(v){if(v==='add'&&lleno())v='pro';['mix','looks','closet','add','pro'].forEach(k=>{$('#v-'+k).hidden=k!==v;const t=$('#t-'+k);if(t)t.setAttribute('aria-selected',k===v||(k==='add'&&v==='pro'))});scrollTo(0,0)}
+function show(v){if(v==='add'&&lleno())v='pro';['mix','looks','closet','add','pro','color'].forEach(k=>{$('#v-'+k).hidden=k!==v;const t=$('#t-'+k);if(t)t.setAttribute('aria-selected',k===v||(k==='add'&&v==='pro'))});scrollTo(0,0)}
 $('#t-mix').onclick=()=>show('mix');$('#t-looks').onclick=()=>{renderLooks();show('looks')};$('#t-closet').onclick=()=>show('closet');$('#t-add').onclick=()=>{openEd(null);show('add');mostrarLuz()};
 $('#rail').onclick=e=>{const t=e.target.closest('[data-id]');if(t){base=t.dataset.id;alt=0;fijo=null;renderRail();renderLook()}};
 $('#occs').onclick=e=>{const t=e.target.closest('[data-o]');if(!t)return;occ=t.dataset.o;alt=0;fijo=null;renderRail();renderLook()};
@@ -925,7 +1084,7 @@ $('#exp').onclick=async()=>{const st=$('#bst');if(!items.length){st.textContent=
  st.textContent='Preparando respaldo…';
  try{const out=[];for(const i of items)out.push({id:i.id,cat:i.cat,hex:i.hex,hex2:i.hex2||'',cn:i.cn||'',cn2:i.cn2||'',name:i.name,t:i.t,oc:i.oc||[],photo:i.photo?await toData(i.photo):'',orig:i.orig?await toData(i.orig):''});
   const d=new Date(),f=`plotty-closet-respaldo-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'plotty-closet',v:2,prendas:out,looks:favs,semana})],{type:'application/json'}));a.download=f;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'plotty-closet',v:2,prendas:out,looks:favs,semana,color:miColor})],{type:'application/json'}));a.download=f;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);st.textContent='Respaldo descargado: '+f;LS.set('pc-respaldo',String(Date.now()));renderRem()}
  catch(_){st.textContent='No se pudo crear el respaldo.'}};
 $('#imp').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const st=$('#bst');st.textContent='Restaurando…';
@@ -939,7 +1098,7 @@ $('#imp').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.
    const i=items.findIndex(x=>x.id===it.id);if(i>=0){if(items[i].img)URL.revokeObjectURL(items[i].img);items[i]=it}else items.push(it);n++}
   if(Array.isArray(j.looks))for(const f of j.looks){const v=limpiaFav(f);if(v&&!favs.some(x=>x.id===v.id))favs.push(v)}
   if(Array.isArray(j.semana)&&j.semana.length===7)j.semana.forEach((id,i)=>{if(typeof id==='string'&&!semana[i]&&favs.some(f=>f.id===id))semana[i]=id});
-  guardarLooks();
+  guardarLooks();if(!miColor){const c=limpiaColor(j.color);if(c&&CQ.every(q=>c.r[q[0]])){miColor=c;guardarColor()}}
   items.sort((a,b)=>a.t-b.t);renderAll();st.textContent=n+' prendas restauradas.'+(tope?' El plan gratis llega hasta '+LIMITE+' prendas: desbloquea Plotty Closet para restaurar el resto.':'')}
  catch(_){st.textContent='Ese archivo no es un respaldo válido de esta app.'}};
 
