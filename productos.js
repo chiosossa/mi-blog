@@ -73,7 +73,7 @@ const PRODUCTOS = [
   },
   {
     id: "plotty-closet",
-    oculto: false,   // true = no aparece en la tienda. Cámbialo a false para mostrarlo.
+    oculto: true,    // true = no aparece en la tienda. Cámbialo a false para mostrarlo.
     titulo: "Plotty Closet · App para combinar tu ropa",
     descripcion: "Toma fotos de tus prendas y la app arma tus looks según el círculo cromático: minimalista, clash, complementario, monocromático y más. Funciona en tu celular, sin descargar nada. Pruébala gratis con 12 prendas e instálala en tu pantalla de inicio para tenerla siempre a mano. Con tu compra recibes un código para usar prendas ilimitadas.",
     imagen: "img/plotty-closet.jpg",
