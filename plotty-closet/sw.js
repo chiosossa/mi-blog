@@ -1,5 +1,5 @@
 // Permite que la app abra sin internet. Si cambias index.html, sube el número de versión.
-const CACHE = 'plotty-closet-v22';
+const CACHE = 'plotty-closet-v23';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
