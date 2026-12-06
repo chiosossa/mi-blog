@@ -84,6 +84,15 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 #inst .btn{background:#fff;color:#2b2622;border-color:#fff}#inst .btn.ghost{background:transparent;color:#fff}
 .rem{font-size:14px;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
 .rem button{border:0;background:none;color:var(--acc);font-weight:700;text-decoration:underline;cursor:pointer;padding:0;min-height:0}
+#luz{position:fixed;inset:0;z-index:40;background:#0008;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+#luz[hidden]{display:none}
+#luz .card{background:var(--bg);color:var(--ink);border-radius:24px;padding:22px 20px 18px;max-width:440px;width:100%;box-shadow:0 10px 40px #0006}
+#luz h2{font-size:24px;margin:0 0 4px}#luz .sub{color:var(--mut);margin:0 0 12px;font-size:15px}
+#luz ul{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}
+#luz li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.35}
+#luz li span{flex:none;font-size:22px;line-height:1}
+#luz .btn{width:100%}
+@media(min-width:700px){#luz{align-items:center}}
 </style>
   <div id="inst" role="region" aria-label="Instalar la app">
     <p><strong>Instala Plotty Closet en tu teléfono</strong><span id="instTxt">Así la abres desde su ícono y no la pierdes. Tus prendas se guardan en este teléfono.</span></p>
@@ -264,6 +273,19 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 </section>
 </main>
 
+  <div id="luz" hidden role="dialog" aria-modal="true" aria-labelledby="luzT">
+    <div class="card">
+      <h2 id="luzT">Antes de tu primera foto</h2>
+      <p class="sub">Con buena luz, la app detecta mejor el color de tu ropa.</p>
+      <ul>
+        <li><span>☀️</span>Tómala de día, cerca de una ventana. Evita la luz amarilla del foco.</li>
+        <li><span>🚫</span>Sin flash: cambia el color y deja brillos.</li>
+        <li><span>🎨</span>Usa un fondo liso que contraste: prenda clara sobre algo oscuro, prenda oscura sobre algo claro.</li>
+        <li><span>👕</span>Una prenda por foto, completa, sin ganchos ni manos.</li>
+      </ul>
+      <button class="btn" id="luzOk">¡Entendido!</button>
+    </div>
+  </div>
 <script>
 {
 const CATS=[['top','Camisa / blusa','Camisa'],['print','Blusa estampada','Blusa estampada'],['sweater','Sweater cerrado','Sweater'],['bottom','Pantalón / falda','Pantalón'],['dress','Vestido','Vestido'],['outer','Chaqueta','Chaqueta'],['shoes','Zapatos','Zapatos'],['hat','Sombrero / gorra','Sombrero'],['belt','Cinturón','Cinturón'],['acc','Accesorio / bolso','Accesorio']];
@@ -494,6 +516,10 @@ function mostrarInst(forzar){if(instalada()||LS.get('pc-inst')==='1')return;
  if(!promptInst)$('#instTxt').textContent=ios?'En iPhone, Safari borra las prendas si pasas 7 días sin abrir la app. Instálala antes de subir tus fotos: toca Compartir (el cuadro con la flecha) y luego "Agregar a inicio".':'Toca el menú ⋮ del navegador y elige "Instalar app" o "Agregar a la pantalla principal". Así no la pierdes.';
  $('#inst').className='on'}
 $('#instBtn').onclick=async()=>{if(!promptInst)return;promptInst.prompt();try{const r=await promptInst.userChoice;if(r.outcome==='accepted'){$('#inst').className='';LS.set('pc-inst','1')}}catch(_){}promptInst=null;$('#instBtn').hidden=true};
+/* ---- consejos de luz: al abrir la app instalada por primera vez, o al agregar la primera prenda ---- */
+function mostrarLuz(){if(LS.get('pc-luz')==='1')return false;$('#luz').hidden=false;$('#luzOk').focus();return true}
+$('#luzOk').onclick=()=>{LS.set('pc-luz','1');$('#luz').hidden=true};
+if(instalada())setTimeout(mostrarLuz,600);
 $('#instNo').onclick=()=>{LS.set('pc-inst-no',String(Date.now()));$('#inst').className=''};
 function renderRem(){let el=$('#rem');if(!el){el=document.createElement('p');el.id='rem';el.className='rem';$('#inst').after(el)}
  const last=+LS.get('pc-respaldo')||0,dias=(Date.now()-last)/864e5;
@@ -503,7 +529,7 @@ document.addEventListener('click',e=>{if(e.target.id==='remGo')$('#exp').click()
 function renderAll(){renderRail();renderLook();renderCloset();renderPlan()}
 
 function show(v){if(v==='add'&&lleno())v='pro';['mix','closet','add','pro'].forEach(k=>{$('#v-'+k).hidden=k!==v;const t=$('#t-'+k);if(t)t.setAttribute('aria-selected',k===v||(k==='add'&&v==='pro'))});scrollTo(0,0)}
-$('#t-mix').onclick=()=>show('mix');$('#t-closet').onclick=()=>show('closet');$('#t-add').onclick=()=>{openEd(null);show('add')};
+$('#t-mix').onclick=()=>show('mix');$('#t-closet').onclick=()=>show('closet');$('#t-add').onclick=()=>{openEd(null);show('add');mostrarLuz()};
 $('#rail').onclick=e=>{const t=e.target.closest('[data-id]');if(t){base=t.dataset.id;alt=0;renderRail();renderLook()}};
 $('#styles').onclick=e=>{const t=e.target.closest('[data-s]');if(t){sty=t.dataset.s;alt=0;renderRail();renderLook()}};
 $('#look').onclick=e=>{const t=e.target.closest('[data-a]');if(t){alt=+t.dataset.a;renderLook()}const sh=e.target.closest('[data-share]');if(sh){if(sh.dataset.share==='cam')abrirCam();else if(sh.dataset.share==='foto')$('#selfie').click();else compartir()}};
