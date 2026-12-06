@@ -412,12 +412,12 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
   </div>
 <script>
 {
-const CATS=[['top','Camisa / blusa','Camisa'],['print','Blusa estampada','Blusa estampada'],['sweater','Sweater cerrado','Sweater'],['bottom','Pantalón / falda','Pantalón'],['dress','Vestido','Vestido'],['outer','Chaqueta','Chaqueta'],['shoes','Zapatos','Zapatos'],['hat','Sombrero / gorra','Sombrero'],['belt','Cinturón','Cinturón'],['acc','Accesorio / bolso','Accesorio']];
+const CATS=[['top','Camisa / blusa','Camisa'],['print','Blusa estampada','Blusa estampada'],['sweater','Sweater cerrado','Sweater'],['bottom','Pantalón / jeans','Pantalón'],['skirt','Falda','Falda'],['dress','Vestido','Vestido'],['outer','Chaqueta','Chaqueta'],['shoes','Zapatos','Zapatos'],['hat','Sombrero / gorra','Sombrero'],['belt','Cinturón','Cinturón'],['acc','Accesorio / bolso','Accesorio']];
 const CN={},SH={};CATS.forEach(c=>{CN[c[0]]=c[1];SH[c[0]]=c[2]});
-const ORDER=['hat','outer','sweater','top','print','dress','belt','bottom','shoes','acc'];
-const W={hat:8,outer:22,sweater:32,top:32,print:32,dress:58,belt:4,bottom:30,shoes:10,acc:6},W_=W;
+const ORDER=['hat','outer','sweater','top','print','dress','belt','bottom','skirt','shoes','acc'];
+const W={hat:8,outer:22,sweater:32,top:32,print:32,dress:58,belt:4,bottom:30,skirt:30,shoes:10,acc:6},W_=W;
 /* en qué lugar del look va cada tipo: blusa estampada y sweater ocupan el lugar de la camisa */
-const SLOT={top:'top',print:'top',sweater:'top',bottom:'bottom',dress:'dress',outer:'outer',shoes:'shoes',hat:'hat',belt:'belt',acc:'acc'};
+const SLOT={top:'top',print:'top',sweater:'top',bottom:'bottom',skirt:'bottom',dress:'dress',outer:'outer',shoes:'shoes',hat:'hat',belt:'belt',acc:'acc'};
 const STY=[['auto','Automático','Busca la armonía más fuerte para tu pieza: la opción segura y bonita.'],
 ['min','Minimalista','Tu pieza manda y el resto son neutros y tonos tierra: limpio, sobrio, atemporal.'],
 ['clash','Clash fashion','Choque de colores intensos y opuestos a propósito. Atrevido, editorial.'],
@@ -425,7 +425,7 @@ const STY=[['auto','Automático','Busca la armonía más fuerte para tu pieza: l
 ['ana','Análogo','Colores vecinos en el círculo (amarillo, naranja, tierra): armonía suave.'],
 ['mono','Monocromático','Un solo tono en distintas intensidades. Elegante y alargador.'],
 ['tri','Triádico','Tres colores repartidos en el círculo: vibrante pero balanceado.']];
-const ICON={top:'M30 18 42 12Q50 21 58 12L70 18 88 34 78 46 70 40V88H30V40L22 46 12 34Z',bottom:'M30 10H70L76 90H56L50 42 44 90H24Z',shoes:'M12 74V64Q14 50 28 50L44 53Q58 61 78 62Q90 64 89 74Z',hat:'M30 54Q30 26 50 26Q70 26 70 54ZM10 58Q50 48 90 58Q50 68 10 58Z',outer:'M28 14 42 10 50 30 58 10 72 14 90 40 80 50 74 44V90H54L50 34 46 90H26V44L20 50 10 40Z',dress:'M40 10H60L58 30 78 88H22L42 30Z',acc:'M24 42H76L70 86H30ZM38 42Q38 22 50 22Q62 22 62 42H57Q57 28 50 28Q43 28 43 42Z',
+const ICON={skirt:'M36 12H64L82 88H18Z',top:'M30 18 42 12Q50 21 58 12L70 18 88 34 78 46 70 40V88H30V40L22 46 12 34Z',bottom:'M30 10H70L76 90H56L50 42 44 90H24Z',shoes:'M12 74V64Q14 50 28 50L44 53Q58 61 78 62Q90 64 89 74Z',hat:'M30 54Q30 26 50 26Q70 26 70 54ZM10 58Q50 48 90 58Q50 68 10 58Z',outer:'M28 14 42 10 50 30 58 10 72 14 90 40 80 50 74 44V90H54L50 34 46 90H26V44L20 50 10 40Z',dress:'M40 10H60L58 30 78 88H22L42 30Z',acc:'M24 42H76L70 86H30ZM38 42Q38 22 50 22Q62 22 62 42H57Q57 28 50 28Q43 28 43 42Z',
  print:'M30 18 42 12Q50 21 58 12L70 18 88 34 78 46 70 40V88H30V40L22 46 12 34ZM37 52a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM54 60a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM40 74a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM56 80a3 3 0 1 0 6 0a3 3 0 1 0-6 0Z',
  sweater:'M32 14 44 10Q50 16 56 10L68 14 86 30 90 84H78L72 42V90H28V42L22 84H10L14 30Z',
  belt:'M6 42H56V58H6ZM84 42H94V58H84ZM56 34H84V66H56ZM62 40H78V60H62Z'};
@@ -458,7 +458,7 @@ function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('plotty-
  r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function tx(mode,fn){return new Promise((res,rej)=>{const t=idb.transaction(STORE,mode),q=fn(t.objectStore(STORE));
  t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
-function toItem(r){const h2=/^#[0-9a-f]{6}$/i.test(r.hex2)?r.hex2:'';return{oc:Array.isArray(r.oc)?[...new Set(r.oc.filter(k=>k&&ON[k]))]:[],orig:r.orig instanceof Blob?r.orig:null,id:String(r.id),cat:CN[r.cat]?r.cat:'acc',hex:okHex(r.hex),hex2:h2,cn:String(r.cn||'').slice(0,30),cn2:h2?String(r.cn2||'').slice(0,30):'',name:String(r.name||'Prenda').slice(0,40),t:+r.t||0,photo:r.photo instanceof Blob?r.photo:null,img:r.photo instanceof Blob?URL.createObjectURL(r.photo):''}}
+function toItem(r){const h2=/^#[0-9a-f]{6}$/i.test(r.hex2)?r.hex2:'';return{oc:Array.isArray(r.oc)?[...new Set(r.oc.filter(k=>k&&ON[k]))]:[],orig:r.orig instanceof Blob?r.orig:null,id:String(r.id),cat:r.cat==='bottom'&&/falda|skirt/i.test(r.name||'')?'skirt':CN[r.cat]?r.cat:'acc',hex:okHex(r.hex),hex2:h2,cn:String(r.cn||'').slice(0,30),cn2:h2?String(r.cn2||'').slice(0,30):'',name:String(r.name||'Prenda').slice(0,40),t:+r.t||0,photo:r.photo instanceof Blob?r.photo:null,img:r.photo instanceof Blob?URL.createObjectURL(r.photo):''}}
 const toRec=i=>({id:i.id,cat:i.cat,hex:i.hex,hex2:i.hex2||'',cn:i.cn||'',cn2:i.cn2||'',name:i.name,t:i.t,photo:i.photo||null,orig:i.orig||null,oc:i.oc||[]});
 
 function hsl(hex){hex=okHex(hex);let r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
@@ -598,12 +598,20 @@ function build(){PC=new Map();
  const choca=i=>(b.cat==='outer'&&i.cat==='sweater')||(b.cat==='sweater'&&i.cat==='outer');
  const top=(c,n)=>L.filter(i=>SLOT[i.cat]===c&&i.id!==b.id&&!choca(i)).map(i=>[i,pair(b,i,sty)]).sort((x,y)=>y[1]-x[1]).slice(0,n).map(x=>x[0]);
  const slots=[],miss=[];
- req.forEach(c=>{const t=top(c,4);if(t.length)slots.push(t);else miss.push(c)});
+ req.forEach(c=>{const t=top(c,4);
+  /* que entren al menos el mejor pantalón y la mejor falda, para poder variar */
+  if(c==='bottom')['bottom','skirt'].forEach(k=>{if(!t.some(i=>i.cat===k)){const x=L.filter(i=>i.cat===k&&i.id!==b.id).map(i=>[i,pair(b,i,sty)]).sort((m,n)=>n[1]-m[1])[0];if(x)t.push(x[0])}});
+  if(t.length)slots.push(t);else miss.push(c)});
  opt.forEach(c=>{const t=top(c,2).filter(i=>pair(b,i,sty)>=.7);if(t.length)slots.push([null,...t])});
  let combos=[[b]];slots.forEach(s=>{const n=[];combos.forEach(c=>s.forEach(i=>n.push(i?[...c,i]:c)));combos=n});
  /* chaqueta y sweater no van juntos */
  combos=combos.filter(p=>!(p.some(x=>x.cat==='sweater')&&p.some(x=>x.cat==='outer')));
- looks=combos.map(p=>({p,s:puntuar(p,b,req)})).sort((x,y)=>y.s-x.s).slice(0,3);
+ const ord=combos.map(p=>({p,s:puntuar(p,b,req)})).sort((x,y)=>y.s-x.s);
+ /* variedad: entre las 3 opciones, al menos una con pantalón y una con falda si las hay */
+ const eleg=ord.slice(0,1);
+ ['bottom','skirt'].forEach(k=>{if(eleg.length&&!eleg.some(l=>l.p.some(x=>x.cat===k))){const l=ord.find(l=>l.p.some(x=>x.cat===k));if(l)eleg.push(l)}});
+ for(const l of ord){if(eleg.length>=3)break;if(!eleg.includes(l))eleg.push(l)}
+ looks=eleg.slice(0,3);
  looks.miss=miss;if(alt>=looks.length)alt=0}
 
 function thumb(it){const src=safeSrc(it.img);
@@ -1067,7 +1075,7 @@ function marcar(){const dos=!!(ed&&ed.hex2);if(!dos)objetivo='p';$('#r1').classL
  $('#obj').textContent=dos?'Al tocar la foto o un color cambias el color '+(objetivo==='s'?'secundario':'principal')+' (el del recuadro marcado). Toca el otro recuadro para cambiarlo.':''}
 function aplicar(h){if(objetivo==='s'&&ed.hex2)setCol2(h);else setCol(h)}
 function pintarSw(){$('#swBox').hidden=paleta.length<2;$('#sw').innerHTML=paleta.slice(0,6).map(p=>`<button type="button" class="sw" data-h="${p.hex}" style="background:${p.hex}" title="${esc(cname(p.hex))}" aria-label="Usar ${esc(cname(p.hex))}"></button>`).join('')}
-const FEM={top:1,print:1,outer:1},ADJ=/^(negro|blanco|rojo|amarillo|morado|rosado|dorado|plateado|claro|oscuro)$/;
+const FEM={top:1,print:1,outer:1,skirt:1},ADJ=/^(negro|blanco|rojo|amarillo|morado|rosado|dorado|plateado|claro|oscuro)$/;
 const concordar=(cat,t)=>t.split(' ').map(w=>ADJ.test(w)?(FEM[cat]?w.slice(0,-1)+'a':cat==='shoes'?w+'s':w):w).join(' ');
 function autoName(){const n=$('#nm');if(!n.dataset.touched)n.value=SH[ed.cat]+' '+concordar(ed.cat,ed.cn||cname(ed.hex))+(ed.hex2?' con '+(ed.cn2||cname(ed.hex2)):'')}
 /* si la clienta escribe el color en el nombre, la app lo toma (si está en la foto, usa el tono exacto de la foto) */
