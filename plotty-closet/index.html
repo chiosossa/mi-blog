@@ -349,6 +349,7 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
   <p class="lead" id="proLead">Ya usaste tus 12 prendas gratis. Con un solo pago guardas prendas ilimitadas y sigues combinando todo tu armario.</p>
   <div class="pro">
     <div class="price">Q69<small>pago único</small></div>
+    <p style="margin:12px 0 0;font-weight:600">Incluye prendas ilimitadas y tu test de colorimetría personal 🎨</p>
     <ol>
       <li>Compra <strong>Plotty Closet</strong> en la tienda de plotty works (Fri o Banco Industrial).</li>
       <li>Envía tu comprobante por mensaje directo a <strong>@theplottyworks</strong> en Instagram.</li>
@@ -558,7 +559,7 @@ function puntuar(p,b,req){let t=0,k=0;for(let i=0;i<p.length;i++)for(let j=i+1;j
  if(occ==='trabajo')s+=.06*(1-cols/p.length)-(cols>2?.1*(cols-2):0);
  else if(occ==='fiesta')s+=cols>=2?.05:-.04;
  else if(occ==='cita')s-=cols>3?.08:0;
- if(miColor)p.forEach(x=>{if(CARA[x.cat]){const f=favorece(x.hex);s+=f==='si'?.04:f==='no'?-.07:0}});
+ if(miColor&&pro)p.forEach(x=>{if(CARA[x.cat]){const f=favorece(x.hex);s+=f==='si'?.04:f==='no'?-.07:0}});
  return clamp(s)}
 function build(){PC=new Map();
  if(fijo){const p=fijo.ids.map(byId).filter(Boolean);looks=p.length?[{p,s:p.length>1?puntuar(p,p[0],reqDe(p[0])):0}]:[];looks.miss=[];alt=0;if(p.length){base=p[0].id;return}fijo=null}
@@ -700,9 +701,9 @@ const limpiaColor=c=>c&&EST[c.est]&&c.r&&typeof c.r==='object'?{est:c.est,r:Obje
 let miColor=null;try{miColor=limpiaColor(JSON.parse(LS.get('pc-color')||'null'))}catch(_){}
 const guardarColor=()=>LS.set('pc-color',miColor?JSON.stringify(miColor):'');
 const PALAB={};for(const k in EST)PALAB[k]={si:EST[k].si.map(c=>lab(...hexRgb(c[1]))),no:EST[k].no.map(c=>lab(...hexRgb(c[1])))};
-function favorece(hex){if(!miColor)return null;const P=PALAB[miColor.est],L=lab(...hexRgb(hex)),m=a=>Math.min(...a.map(c=>dE(c,L))),dP=m(P.si),dN=m(P.no);
+function favorece(hex){if(!miColor||!pro)return null;const P=PALAB[miColor.est],L=lab(...hexRgb(hex)),m=a=>Math.min(...a.map(c=>dE(c,L))),dP=m(P.si),dN=m(P.no);
  if(dP<20&&dP<=dN)return'si';if(dN<16&&dN<dP)return'no';return null}
-function fxTxt(x){if(!miColor||!CARA[x.cat])return'';const f=favorece(x.hex);
+function fxTxt(x){if(!miColor||!pro||!CARA[x.cat])return'';const f=favorece(x.hex);
  return f==='si'?'<p class="fx si">✓ De tu paleta: te ilumina la cara</p>':f==='no'?'<p class="fx no">⚠ Cerca de la cara puede apagarte. Úsalo con algo de tu paleta encima o junto al rostro.</p>':''}
 function estacion(r,ft){let t=0;['venas','joya','blanco'].forEach(k=>{if(r[k]==='c')t++;else if(r[k]==='f')t--});
  if(ft==='c')t+=1.5;else if(ft==='f')t-=1.5;if(r.pelo==='cobre')t+=1;if(r.ojos==='azul')t-=.5;else if(r.ojos==='miel'||r.ojos==='verde')t+=.5;
@@ -711,9 +712,10 @@ function estacion(r,ft){let t=0;['venas','joya','blanco'].forEach(k=>{if(r[k]===
  if(warm)return val<=3||(con>=2&&val<=5&&piel<=1)?'pri':'oto';
  return(val<=3&&con<=1)||(val<=4&&con===0)?'ver':'inv'}
 function renderCta(){const el=$('#colorCta');
- el.innerHTML=miColor?`<p class="ya">🎨 Eres <b>${esc(EST[miColor.est].n)}</b>: tus looks dan prioridad a los colores que te favorecen. <button data-color>Ver mi paleta</button></p>`
-  :`<div class="cta"><p><strong>🎨 ¿Qué colores te favorecen?</strong>Haz tu test de colorimetría y descubre tu estación. Toma 2 minutos.</p><button class="btn" data-color>Descubrir mis colores</button></div>`}
-$('#colorCta').onclick=e=>{if(e.target.closest('[data-color]')){renderColor();show('color')}};
+ el.innerHTML=miColor&&pro?`<p class="ya">🎨 Eres <b>${esc(EST[miColor.est].n)}</b>: tus looks dan prioridad a los colores que te favorecen. <button data-color>Ver mi paleta</button></p>`
+  :`<div class="cta"><p><strong>🎨 ¿Qué colores te favorecen?</strong>Haz tu test de colorimetría y descubre tu estación. Toma 2 minutos.${pro?'':' Incluido en la versión completa.'}</p><button class="btn" data-color>${pro?'Descubrir mis colores':'🔒 Descubrir mis colores'}</button></div>`}
+function irColor(){if(!pro){proMsg='El test de colorimetría es parte de la versión completa. Con un solo pago descubres tu estación, tu paleta de colores y la app arma tus looks con los colores que te favorecen. Además guardas prendas ilimitadas.';proDest='color';show('pro');return}renderColor();show('color')}
+$('#colorCta').onclick=e=>{if(e.target.closest('[data-color]'))irColor()};
 let cResp={},cFt='',cMarcas=[];
 function vistaC(v){['cIntro','cFoto','cQuiz','cRes'].forEach(k=>$('#'+k).hidden=k!==v);scrollTo(0,0)}
 function renderColor(){if(miColor){pintarRes();vistaC('cRes')}else vistaC('cIntro')}
@@ -803,7 +805,9 @@ function renderRem(){let el=$('#rem');if(!el){el=document.createElement('p');el.
 document.addEventListener('click',e=>{if(e.target.id==='remGo')$('#exp').click()});
 function renderAll(){renderRail();renderLook();renderCloset();renderPlan();renderLooks();renderCta()}
 
-function show(v){if(v==='add'&&lleno())v='pro';['mix','looks','closet','add','pro','color'].forEach(k=>{$('#v-'+k).hidden=k!==v;const t=$('#t-'+k);if(t)t.setAttribute('aria-selected',k===v||(k==='add'&&v==='pro'))});scrollTo(0,0)}
+let proMsg='',proDest='';
+function show(v){if(v==='add'&&lleno())v='pro';
+ if(v==='pro'){$('#proLead').textContent=proMsg||(lleno()?'Ya usaste tus 12 prendas gratis. Con un solo pago guardas prendas ilimitadas y descubres qué colores te favorecen.':'Con un solo pago guardas prendas ilimitadas y descubres qué colores te favorecen con tu test de colorimetría.');proMsg=''}['mix','looks','closet','add','pro','color'].forEach(k=>{$('#v-'+k).hidden=k!==v;const t=$('#t-'+k);if(t)t.setAttribute('aria-selected',k===v||(k==='add'&&v==='pro'))});scrollTo(0,0)}
 $('#t-mix').onclick=()=>show('mix');$('#t-looks').onclick=()=>{renderLooks();show('looks')};$('#t-closet').onclick=()=>show('closet');$('#t-add').onclick=()=>{openEd(null);show('add');mostrarLuz()};
 $('#rail').onclick=e=>{const t=e.target.closest('[data-id]');if(t){base=t.dataset.id;alt=0;fijo=null;renderRail();renderLook()}};
 $('#occs').onclick=e=>{const t=e.target.closest('[data-o]');if(!t)return;occ=t.dataset.o;alt=0;fijo=null;renderRail();renderLook()};
@@ -937,11 +941,11 @@ async function historiaFoto(L,foto){
  return new Promise((ok,no)=>cv2.toBlob(b=>b?ok(b):no(new Error('blob')),'image/jpeg',.9))}
 $('#closet').onclick=e=>{const m=e.target.closest('[data-mix]'),d=e.target.closest('[data-ed]');
  if(m){base=m.dataset.mix;alt=0;fijo=null;if(!sirve(byId(base)||{}))occ='';renderRail();renderLook();show('mix')}if(d){openEd(byId(d.dataset.ed));show('add')}};
-$('#plan').onclick=e=>{if(e.target.closest('#goPro'))show('pro')};
+$('#plan').onclick=e=>{if(e.target.closest('#goPro')){proDest='';show('pro')}};
 $('#cfrm').onsubmit=async e=>{e.preventDefault();const st=$('#pst'),v=$('#cin').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(!v){st.textContent='Escribe tu código.';return}
  try{if(CODIGOS.has(await huella(v))){pro=true;try{localStorage.setItem(KEY,'1')}catch(_){}
-   st.textContent='¡Listo! Plotty Closet está desbloqueado. Guarda tu código: lo vas a necesitar si cambias de teléfono o de navegador.';$('#cin').value='';renderAll();setTimeout(()=>{openEd(null);show('mix');mostrarInst(true)},1200)}
+   st.textContent='¡Listo! Plotty Closet está desbloqueado. Guarda tu código: lo vas a necesitar si cambias de teléfono o de navegador.';$('#cin').value='';renderAll();setTimeout(()=>{openEd(null);if(proDest==='color'){proDest='';irColor()}else{show('mix');mostrarInst(true)}},1200)}
   else st.textContent='Ese código no es válido. Revisa que esté bien escrito.'}
  catch(_){st.textContent='No se pudo revisar el código. Abre la app desde su enlace (https) e intenta otra vez.'}};
 function note(t){const n=$('#note');n.textContent=t||'';n.className=t?'on':''}
