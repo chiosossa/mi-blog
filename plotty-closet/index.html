@@ -595,11 +595,14 @@ function build(){PC=new Map();
  let b=byId(base);if(!b||!L.includes(b))b=L.find(i=>SLOT[i.cat]==='top')||L[0];if(!b){looks=[];return}base=b.id;const bs=SLOT[b.cat];
  const req=reqDe(b);
  const opt=['hat','outer','belt','acc'].filter(c=>c!==bs);
- const top=(c,n)=>L.filter(i=>SLOT[i.cat]===c&&i.id!==b.id).map(i=>[i,pair(b,i,sty)]).sort((x,y)=>y[1]-x[1]).slice(0,n).map(x=>x[0]);
+ const choca=i=>(b.cat==='outer'&&i.cat==='sweater')||(b.cat==='sweater'&&i.cat==='outer');
+ const top=(c,n)=>L.filter(i=>SLOT[i.cat]===c&&i.id!==b.id&&!choca(i)).map(i=>[i,pair(b,i,sty)]).sort((x,y)=>y[1]-x[1]).slice(0,n).map(x=>x[0]);
  const slots=[],miss=[];
  req.forEach(c=>{const t=top(c,4);if(t.length)slots.push(t);else miss.push(c)});
  opt.forEach(c=>{const t=top(c,2).filter(i=>pair(b,i,sty)>=.7);if(t.length)slots.push([null,...t])});
  let combos=[[b]];slots.forEach(s=>{const n=[];combos.forEach(c=>s.forEach(i=>n.push(i?[...c,i]:c)));combos=n});
+ /* chaqueta y sweater no van juntos */
+ combos=combos.filter(p=>!(p.some(x=>x.cat==='sweater')&&p.some(x=>x.cat==='outer')));
  looks=combos.map(p=>({p,s:puntuar(p,b,req)})).sort((x,y)=>y.s-x.s).slice(0,3);
  looks.miss=miss;if(alt>=looks.length)alt=0}
 
