@@ -222,9 +222,14 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 <section class="view wrap" id="v-looks" hidden>
   <h1 class="ttl">Mis looks</h1>
   <p class="lead">Guarda con ♡ los looks que te encantan y arma tu semana. Cada mañana, Plotty Closet te dice qué ponerte.</p>
+  <div class="opt" id="looksLock" hidden><h2>🔒 Parte de la versión completa</h2>
+    <p style="margin:0 0 12px">Guarda los looks que te encantan y planea qué te pones cada día de la semana. Cada mañana, Plotty Closet te dice qué ponerte.</p>
+    <button class="btn" id="looksPro">Desbloquear Plotty Closet</button></div>
+  <div id="looksOk">
   <div class="grp"><h2>Mi semana</h2><div class="week" id="week"></div>
     <div class="bar"><button class="btn ghost" id="vaciar" hidden>Vaciar la semana</button></div></div>
   <div class="grp"><h2>Favoritos <span class="small" id="nfav"></span></h2><div id="favs"></div></div>
+  </div>
 </section>
 
 <style>
@@ -349,7 +354,7 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
   <p class="lead" id="proLead">Ya usaste tus 12 prendas gratis. Con un solo pago guardas prendas ilimitadas y sigues combinando todo tu armario.</p>
   <div class="pro">
     <div class="price">Q69<small>pago único</small></div>
-    <p style="margin:12px 0 0;font-weight:600">Incluye prendas ilimitadas y tu test de colorimetría personal 🎨</p>
+    <p style="margin:12px 0 0;font-weight:600">Incluye prendas ilimitadas, tus looks favoritos con Mi semana y tu test de colorimetría personal 🎨</p>
     <ol>
       <li>Compra <strong>Plotty Closet</strong> en la tienda de plotty works (Fri o Banco Industrial).</li>
       <li>Envía tu comprobante por mensaje directo a <strong>@theplottyworks</strong> en Instagram.</li>
@@ -606,7 +611,7 @@ function renderLook(){build();const box=$('#look');
  box.innerHTML=`<div class="lh"><h2>${fijo?'Tu look guardado':'Tu look '+(looks.length>1?alt+1:'')}</h2>${L.p.length>1?`<div class="score">${Math.round(L.s*100)}%<small>armonía</small></div>`:''}</div>
  <div class="pal" aria-hidden="true">${p.map(x=>x.hex2?`<i style="flex:${(W[x.cat]||8)*.65};background:${okHex(x.hex)}"></i><i style="flex:${(W[x.cat]||8)*.35};background:${okHex(x.hex2)}"></i>`:`<i style="flex:${W[x.cat]||8};background:${okHex(x.hex)}"></i>`).join('')}</div>
  <p class="small">Proporción de color aproximada en el cuerpo (regla 60-30-10).</p>
- ${items.length&&L.p.length>1?`<div class="bar" style="margin:12px 0 4px"><button class="btn${fv?'':' ghost'}" data-fav style="flex:1 1 140px" aria-pressed="${!!fv}">${fv?'♥ Guardado':'♡ Guardar'}</button><button class="btn ghost" data-agendar style="flex:1 1 140px">📅 Mi semana</button></div><p class="small" id="favSt" role="status" style="margin:0"></p>`:''}
+ ${items.length&&L.p.length>1?`<div class="bar" style="margin:12px 0 4px"><button class="btn${fv&&pro?'':' ghost'}" data-fav style="flex:1 1 140px" aria-pressed="${!!(fv&&pro)}">${!pro?'🔒 Guardar':fv?'♥ Guardado':'♡ Guardar'}</button><button class="btn ghost" data-agendar style="flex:1 1 140px">${pro?'📅':'🔒'} Mi semana</button></div><p class="small" id="favSt" role="status" style="margin:0"></p>`:''}
  ${p.map(x=>`<div class="row">${thumb(x)}<div><h3>${esc(x.name)}${x===b?'<span class="tag">principal</span>':''}</h3><p>${esc(CN[x.cat]||'')} · ${esc(colorTxt(x))}</p><p>${esc(why(b,x))}</p>${fxTxt(x)}</div></div>`).join('')}
  ${looks.miss.length?`<div class="miss">Para completar el look te falta: ${looks.miss.map(c=>esc(CN[c].toLowerCase())).join(', ')}.</div>`:''}
  ${L.p.length>1?`<div class="bar" style="margin-top:16px"><button class="btn" id="selfieBtn" data-share="cam" style="flex:1 1 100%">📸 Tomarme una selfie con este look</button><button class="btn ghost" id="shareFoto" data-share="foto" style="flex:1 1 150px">Usar foto de galería</button><button class="btn ghost" id="shareBtn" data-share="1" style="flex:1 1 150px">Solo las prendas</button></div><p class="small" id="shareSt" role="status" style="margin:6px 0 0">Tómate una selfie en el espejo, o apoya el teléfono y usa el temporizador para salir de cuerpo completo.</p>`:''}
@@ -641,8 +646,10 @@ const mini=p=>`<div class="mini">${[...p].sort(ord).map(thumb).join('')}</div>`;
 function guardarFav(L){let f=favDe(L);if(f)return f;f={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ids:L.p.map(x=>x.id),sty,oc:occ,t:Date.now()};favs.unshift(f);guardarLooks();return f}
 function quitarFav(id){favs=favs.filter(f=>f.id!==id);semana=semana.map(d=>d===id?null:d);guardarLooks()}
 function scoreFav(f){const s0=sty,o0=occ;sty=f.sty;occ=f.oc;const p=prendasDe(f),v=p.length>1?puntuar(p,p[0],reqDe(p[0])):0;sty=s0;occ=o0;return v}
-function verFav(f){if(!f)return;sty=f.sty;occ=f.oc;fijo=f;alt=0;renderRail();renderLook();show('mix')}
-function renderLooks(){const h=hoyI();
+function verFav(f){if(!f)return;if(!pro){irLooksPro();return}sty=f.sty;occ=f.oc;fijo=f;alt=0;renderRail();renderLook();show('mix')}
+const LOOKS_MSG='Guardar tus looks favoritos y planear tu semana es parte de la versión completa. Con un solo pago guardas tus looks, armas tu semana, haces tu test de colorimetría y guardas prendas ilimitadas.';
+function irLooksPro(){proMsg=LOOKS_MSG;proDest='looks';show('pro')}
+function renderLooks(){const h=hoyI();$('#looksLock').hidden=pro;$('#looksOk').hidden=!pro;
  $('#week').innerHTML=DIAS.map((d,i)=>{const f=favs.find(x=>x.id===semana[i]),p=f?prendasDe(f):[];
   return `<button class="day${i===h?' hoy':''}" data-day="${i}"><b>${d}${i===h?'<small>Hoy</small>':''}</b>${p.length>1?mini(p):'<span class="vac">+ Elegir look</span>'}</button>`}).join('');
  $('#vaciar').hidden=!semana.some(Boolean);
@@ -651,7 +658,7 @@ function renderLooks(){const h=hoyI();
   return `<div class="fav">${ok?mini(p):''}<h3>${ok?'Estilo '+esc(STYN[f.sty].toLowerCase())+' · '+Math.round(scoreFav(f)*100)+'%':'Look incompleto'}</h3><p class="small" style="margin:0">${ok?(f.oc?esc(ON[f.oc])+' · ':'')+(dias.length?'📅 '+esc(dias.join(', ')):'Sin día asignado'):'Algunas prendas de este look ya no están en tu armario.'}</p><div class="acts">${ok?`<button class="btn" data-ver="${esc(f.id)}">Ver</button><button class="btn ghost" data-agenda="${esc(f.id)}">📅 Agendar</button>`:''}<button class="btn ghost" data-quitar="${esc(f.id)}">Quitar</button></div></div>`}).join('')}</div>`
   :'<div class="empty">Todavía no tienes looks guardados. En Combinar, toca <b>♡ Guardar look</b> cuando uno te encante.</div>';
  renderHoy()}
-function renderHoy(){const f=favs.find(x=>x.id===semana[hoyI()]),p=f?prendasDe(f):[],el=$('#hoy');el.hidden=p.length<2;
+function renderHoy(){const f=pro?favs.find(x=>x.id===semana[hoyI()]):null,p=f?prendasDe(f):[],el=$('#hoy');el.hidden=p.length<2;
  el.innerHTML=p.length>1?`<p>Hoy, ${DIAS[hoyI()].toLowerCase()}, te toca:</p>${mini(p)}<button class="btn" data-ver="${esc(f.id)}">Ver look</button>`:''}
 /* selector en hoja inferior: devuelve el valor elegido o undefined */
 let hojaR=null;
@@ -673,6 +680,7 @@ $('#v-looks').onclick=e=>{const v=e.target.closest('[data-ver]'),a=e.target.clos
  else if(a)agendar(favs.find(f=>f.id===a.dataset.agenda));
  else if(q){if(!q.classList.contains('warn')){q.classList.add('warn');q.textContent='¿Seguro? Toca otra vez';return}quitarFav(q.dataset.quitar);renderLooks();renderLook()}
  else if(d)elegirDia(+d.dataset.day)};
+$('#looksPro').onclick=irLooksPro;
 $('#vaciar').onclick=e=>{const b=e.target;if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='¿Seguro? Toca otra vez';return}
  semana=semana.map(()=>null);guardarLooks();b.classList.remove('warn');b.textContent='Vaciar la semana';renderLooks()};
 /* ---- colorimetría personal ---- */
@@ -807,7 +815,7 @@ function renderAll(){renderRail();renderLook();renderCloset();renderPlan();rende
 
 let proMsg='',proDest='';
 function show(v){if(v==='add'&&lleno())v='pro';
- if(v==='pro'){$('#proLead').textContent=proMsg||(lleno()?'Ya usaste tus 12 prendas gratis. Con un solo pago guardas prendas ilimitadas y descubres qué colores te favorecen.':'Con un solo pago guardas prendas ilimitadas y descubres qué colores te favorecen con tu test de colorimetría.');proMsg=''}['mix','looks','closet','add','pro','color'].forEach(k=>{$('#v-'+k).hidden=k!==v;const t=$('#t-'+k);if(t)t.setAttribute('aria-selected',k===v||(k==='add'&&v==='pro'))});scrollTo(0,0)}
+ if(v==='pro'){$('#proLead').textContent=proMsg||(lleno()?'Ya usaste tus 12 prendas gratis. Con un solo pago guardas prendas ilimitadas, tus looks favoritos y descubres qué colores te favorecen.':'Con un solo pago guardas prendas ilimitadas, guardas tus looks favoritos, planeas tu semana y descubres qué colores te favorecen.');proMsg=''}['mix','looks','closet','add','pro','color'].forEach(k=>{$('#v-'+k).hidden=k!==v;const t=$('#t-'+k);if(t)t.setAttribute('aria-selected',k===v||(k==='add'&&v==='pro'))});scrollTo(0,0)}
 $('#t-mix').onclick=()=>show('mix');$('#t-looks').onclick=()=>{renderLooks();show('looks')};$('#t-closet').onclick=()=>show('closet');$('#t-add').onclick=()=>{openEd(null);show('add');mostrarLuz()};
 $('#rail').onclick=e=>{const t=e.target.closest('[data-id]');if(t){base=t.dataset.id;alt=0;fijo=null;renderRail();renderLook()}};
 $('#occs').onclick=e=>{const t=e.target.closest('[data-o]');if(!t)return;occ=t.dataset.o;alt=0;fijo=null;renderRail();renderLook()};
@@ -815,6 +823,7 @@ $('#styles').onclick=e=>{const t=e.target.closest('[data-s]');if(t){sty=t.datase
 $('#look').onclick=async e=>{const t=e.target.closest('[data-a]');if(t){alt=+t.dataset.a;renderLook()}
  if(e.target.closest('[data-otros]')){fijo=null;renderLook();return}
  const L=looks[alt];
+ if(!pro&&e.target.closest('[data-fav],[data-agendar]')){irLooksPro();return}
  if(e.target.closest('[data-fav]')&&L){const f=favDe(L);if(f)quitarFav(f.id);else guardarFav(L);renderLook();renderLooks();$('#favSt').textContent=f?'Quitado de tus looks.':'Guardado en Mis looks ♥';return}
  if(e.target.closest('[data-agendar]')&&L){const f=guardarFav(L),i=await agendar(f);renderLook();renderLooks();if(i!==undefined)$('#favSt').textContent='Listo: te lo pones el '+DIAS[i].toLowerCase()+'. Lo ves en Mis looks.';return}const sh=e.target.closest('[data-share]');if(sh){if(sh.dataset.share==='cam')abrirCam();else if(sh.dataset.share==='foto')$('#selfie').click();else compartir()}};
 $('#selfie').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);
@@ -945,7 +954,7 @@ $('#plan').onclick=e=>{if(e.target.closest('#goPro')){proDest='';show('pro')}};
 $('#cfrm').onsubmit=async e=>{e.preventDefault();const st=$('#pst'),v=$('#cin').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(!v){st.textContent='Escribe tu código.';return}
  try{if(CODIGOS.has(await huella(v))){pro=true;try{localStorage.setItem(KEY,'1')}catch(_){}
-   st.textContent='¡Listo! Plotty Closet está desbloqueado. Guarda tu código: lo vas a necesitar si cambias de teléfono o de navegador.';$('#cin').value='';renderAll();setTimeout(()=>{openEd(null);if(proDest==='color'){proDest='';irColor()}else{show('mix');mostrarInst(true)}},1200)}
+   st.textContent='¡Listo! Plotty Closet está desbloqueado. Guarda tu código: lo vas a necesitar si cambias de teléfono o de navegador.';$('#cin').value='';renderAll();setTimeout(()=>{openEd(null);if(proDest==='color'){proDest='';irColor()}else if(proDest==='looks'){proDest='';renderLooks();show('looks')}else{show('mix');mostrarInst(true)}},1200)}
   else st.textContent='Ese código no es válido. Revisa que esté bien escrito.'}
  catch(_){st.textContent='No se pudo revisar el código. Abre la app desde su enlace (https) e intenta otra vez.'}};
 function note(t){const n=$('#note');n.textContent=t||'';n.className=t?'on':''}
