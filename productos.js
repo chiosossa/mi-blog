@@ -77,7 +77,9 @@ const PRODUCTOS = [
     titulo: "Plotty Closet · App para combinar tu ropa",
     descripcion: "Toma fotos de tus prendas y la app arma tus looks según el círculo cromático: minimalista, clash, complementario, monocromático y más. Funciona en tu celular, sin descargar nada. Pruébala gratis con 12 prendas e instálala en tu pantalla de inicio para tenerla siempre a mano. Con tu compra recibes un código para usar prendas ilimitadas, guardar tus looks favoritos, planear tu semana y hacer tu test de colorimetría: descubre tu estación y qué colores te favorecen.",
     imagen: "img/plotty-closet.jpg",
-    precio: 69,
+    precio: 49,          // precio de lanzamiento
+    precioNormal: 69,    // aparece tachado durante el lanzamiento
+    promoHasta: "2026-12-31",   // desde el día siguiente, la tienda cobra solo el precio normal
     archivo: "",     // no hay archivo: al recibir el pago envías un código de tu lista privada
     enlacePago: "",  // vacío = se paga con Fri o Banco Industrial (datos de PAGO, arriba)
     enlacePrueba: "plotty-closet/"   // botón "Probar gratis" que abre la app

@@ -353,14 +353,15 @@ nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
   <h1 class="ttl">Desbloquea Plotty Closet</h1>
   <p class="lead" id="proLead">Ya usaste tus 12 prendas gratis. Con un solo pago guardas prendas ilimitadas y sigues combinando todo tu armario.</p>
   <div class="pro">
-    <div class="price">Q69<small>pago único</small></div>
+    <div class="price"><span id="precio">Q69</span><small>pago único</small></div>
+    <p id="promo" style="margin:6px 0 0;color:var(--acc);font-weight:700" hidden>Precio de lanzamiento hasta el 31 de diciembre · antes <s>Q69</s></p>
     <p style="margin:12px 0 0;font-weight:600">Incluye prendas ilimitadas, tus looks favoritos con Mi semana y tu test de colorimetría personal 🎨</p>
     <ol>
       <li>Compra <strong>Plotty Closet</strong> en la tienda de plotty works (Fri o Banco Industrial).</li>
       <li>Envía tu comprobante por mensaje directo a <strong>@theplottyworks</strong> en Instagram.</li>
       <li>Recibes tu código. Escríbelo aquí abajo y listo.</li>
     </ol>
-    <a class="btn" id="buy" href="../index.html#plotty-closet" target="_blank" rel="noopener">Comprar por Q69</a>
+    <a class="btn" id="buy" href="../index.html#plotty-closet" target="_blank" rel="noopener">Comprar por <span id="precio2">Q69</span></a>
     <form class="code" id="cfrm">
       <label for="cin" class="small" style="flex-basis:100%">¿Ya tienes tu código?</label>
       <input class="txt" id="cin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PLOTTY-XXXX-XXXX" maxlength="24">
@@ -957,6 +958,8 @@ $('#cfrm').onsubmit=async e=>{e.preventDefault();const st=$('#pst'),v=$('#cin').
    st.textContent='¡Listo! Plotty Closet está desbloqueado. Guarda tu código: lo vas a necesitar si cambias de teléfono o de navegador.';$('#cin').value='';renderAll();setTimeout(()=>{openEd(null);if(proDest==='color'){proDest='';irColor()}else if(proDest==='looks'){proDest='';renderLooks();show('looks')}else{show('mix');mostrarInst(true)}},1200)}
   else st.textContent='Ese código no es válido. Revisa que esté bien escrito.'}
  catch(_){st.textContent='No se pudo revisar el código. Abre la app desde su enlace (https) e intenta otra vez.'}};
+/* precio de lanzamiento: Q49 hasta el 31 de diciembre de 2026; después vuelve solo a Q69 */
+if(new Date()<=new Date('2026-12-31T23:59:59-06:00')){$('#precio').textContent=$('#precio2').textContent='Q49';$('#promo').hidden=false}
 function note(t){const n=$('#note');n.textContent=t||'';n.className=t?'on':''}
 
 /* ---- editor ---- */

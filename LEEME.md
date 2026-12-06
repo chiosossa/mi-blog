@@ -16,6 +16,7 @@
 - Si un producto pasa de gratis a pago, **borra su archivo de `descargas/`**.
 
 ## Plotty Closet (la app de ropa)
+- **Precio de lanzamiento:** Q49 hasta el 31 de diciembre de 2026 (en `productos.js`: `precio`, `precioNormal` y `promoHasta`; en la app, al final de `plotty-closet/index.html`). Desde el 1 de enero la tienda y la app muestran Q69 solas.
 - Para **ocultar o mostrar** Plotty Closet en la tienda: en `productos.js` cambia `oculto: true` (oculto) o `oculto: false` (visible).
 - La app está en la carpeta **plotty-closet/**. Enlace: `https://chiosossa.github.io/mi-blog/plotty-closet/`
 - Es gratis hasta **12 prendas**. Para usar prendas ilimitadas se paga **Q69** en la tienda (Fri o BI), igual que los planners.

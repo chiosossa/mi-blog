@@ -6,6 +6,14 @@ function formatoPrecio(p) {
   } catch (e) { return p + " " + MONEDA; }
 }
 
+// Precio que se cobra hoy: si el lanzamiento ya terminó, vuelve solo al precio normal.
+function enPromo(p) {
+  return !!(p.precioNormal && p.promoHasta && new Date() <= new Date(p.promoHasta + "T23:59:59-06:00"));
+}
+function precioHoy(p) {
+  return p.precioNormal && p.promoHasta && !enPromo(p) ? p.precioNormal : p.precio;
+}
+
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -16,9 +24,9 @@ function tarjetaProducto(p) {
   if (gratis && p.archivo) {
     boton = `<a class="btn btn-gratis" href="${esc(p.archivo)}" download>Descargar gratis</a>`;
   } else if (!gratis && p.enlacePago) {
-    boton = `<a class="btn btn-pago" href="${esc(p.enlacePago)}" target="_blank" rel="noopener">Comprar · ${formatoPrecio(p.precio)}</a>`;
+    boton = `<a class="btn btn-pago" href="${esc(p.enlacePago)}" target="_blank" rel="noopener">Comprar · ${formatoPrecio(precioHoy(p))}</a>`;
   } else if (!gratis) {
-    boton = `<button class="btn btn-pago" onclick="abrirPago('${esc(p.id)}')">Comprar · ${formatoPrecio(p.precio)}</button>`;
+    boton = `<button class="btn btn-pago" onclick="abrirPago('${esc(p.id)}')">Comprar · ${formatoPrecio(precioHoy(p))}</button>`;
   } else {
     boton = `<span class="btn btn-off">Próximamente</span>`;
   }
@@ -26,7 +34,8 @@ function tarjetaProducto(p) {
     <article class="producto" id="${esc(p.id)}">
       ${p.imagen ? `<img src="${esc(p.imagen)}" alt="">` : ""}
       <div class="producto-cuerpo">
-        <span class="etiqueta ${gratis ? "etq-gratis" : "etq-pago"}">${gratis ? "Gratis" : formatoPrecio(p.precio)}</span>
+        <span class="etiqueta ${gratis ? "etq-gratis" : "etq-pago"}">${gratis ? "Gratis" : formatoPrecio(precioHoy(p))}</span>
+        ${enPromo(p) ? `<span class="promo">Precio de lanzamiento · antes <s>${formatoPrecio(p.precioNormal)}</s></span>` : ""}
         <h3>${esc(p.titulo)}</h3>
         <p>${esc(p.descripcion)}</p>
         ${boton}
@@ -38,7 +47,7 @@ function tarjetaProducto(p) {
 function abrirPago(id) {
   const p = PRODUCTOS.find(x => x.id === id);
   if (!p) return;
-  const msg = `Hola! Acabo de pagar "${p.titulo}" (${formatoPrecio(p.precio)}). Te envío el comprobante.`;
+  const msg = `Hola! Acabo de pagar "${p.titulo}" (${formatoPrecio(precioHoy(p))}). Te envío el comprobante.`;
   let contacto = "";
   if (PAGO.instagram) contacto += `<a class="btn btn-instagram" target="_blank" rel="noopener" href="https://ig.me/m/${encodeURIComponent(PAGO.instagram.replace(/^@/, ""))}">Enviar comprobante por Instagram</a><p class="nota">Mándame la foto del comprobante y el nombre del producto: <strong>${esc(p.titulo)}</strong></p>`;
   if (PAGO.whatsapp) contacto += `<a class="btn btn-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${esc(PAGO.whatsapp)}?text=${encodeURIComponent(msg)}">Enviar comprobante por WhatsApp</a>`;
@@ -67,13 +76,13 @@ function abrirPago(id) {
     <div class="modal-caja" role="dialog" aria-modal="true">
       <button class="cerrar" onclick="cerrarPago()" aria-label="Cerrar">×</button>
       <p class="modal-producto">${esc(p.titulo)}</p>
-      <p class="modal-precio">${formatoPrecio(p.precio)}</p>
+      <p class="modal-precio">${formatoPrecio(precioHoy(p))}</p>
       ${metodos.length > 1 ? `<p class="elige">Elige cómo pagar:</p>` : ""}
       ${pestanas}
       ${paneles}
       <p class="nota">En el celular, toca el botón. En computadora, escanea el QR.</p>
       <ol class="pasos">
-        <li>Paga <strong>${formatoPrecio(p.precio)}</strong>.</li>
+        <li>Paga <strong>${formatoPrecio(precioHoy(p))}</strong>.</li>
         <li>Envíame el comprobante.</li>
         <li>Recibes tu producto.</li>
       </ol>

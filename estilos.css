@@ -37,6 +37,7 @@ section > .contenedor > h2 { font-family: "Fraunces", Georgia, serif; font-size:
 .producto p { color: var(--suave); margin: 0 0 16px; flex: 1; }
 .etiqueta { align-self: flex-start; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 3px 10px; border-radius: 99px; }
 .etq-gratis { background: #e3f3ea; color: var(--verde); }
+.promo { display: block; font-size: .85rem; font-weight: 600; color: var(--acento); margin-top: 4px; }
 .etq-pago { background: #fbe9e3; color: var(--acento); }
 .btn { display: block; text-align: center; padding: 12px 16px; border-radius: 10px; font-weight: 600; text-decoration: none; }
 .btn-gratis { background: var(--verde); color: #fff; }
