@@ -622,10 +622,14 @@ function build(){PC=new Map();
  /* chaqueta y sweater no van juntos */
  combos=combos.filter(p=>!(p.some(x=>x.cat==='sweater')&&p.some(x=>x.cat==='outer')));
  const ord=combos.map(p=>({p,s:puntuar(p,b,req)})).sort((x,y)=>y.s-x.s);
- /* variedad: entre las 3 opciones, al menos una con pantalón y una con falda si las hay */
- const eleg=ord.slice(0,1);
- ['bottom','skirt'].forEach(k=>{if(eleg.length&&!eleg.some(l=>l.p.some(x=>x.cat===k))){const l=ord.find(l=>l.p.some(x=>x.cat===k));if(l)eleg.push(l)}});
- for(const l of ord){if(eleg.length>=3)break;if(!eleg.includes(l))eleg.push(l)}
+ /* variedad: las opciones no repiten prendas (fuera de la principal).
+    Solo entran looks que combinen bien; si el armario es pequeño, se repite lo mínimo posible */
+ const eleg=ord.slice(0,1),usados=new Set(),bien=Math.max(.55,(ord[0]?ord[0].s:0)-.15);
+ const marcar=l=>l.p.forEach(x=>{if(x!==b)usados.add(x.id)});if(eleg[0])marcar(eleg[0]);
+ const rep=l=>l.p.filter(x=>x!==b&&usados.has(x.id)).length;
+ while(eleg.length<3){let m=null,mr=1e9;
+  for(const l of ord){if(eleg.includes(l)||l.s<bien)continue;const r=rep(l);if(r<mr||(r===mr&&l.s>m.s)){m=l;mr=r}}
+  if(!m||(mr>0&&eleg.length>=2&&mr>=m.p.length-1))break;eleg.push(m);marcar(m)}
  looks=eleg.slice(0,3);
  looks.miss=miss;if(alt>=looks.length)alt=0}
 
