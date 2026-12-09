@@ -24,3 +24,13 @@
 - ⚠️ Esa lista **nunca** se sube aquí. La app solo guarda una huella de cada código, no el código.
 - Si cambias `plotty-closet/index.html`, abre `plotty-closet/sw.js` y sube la versión (`plotty-closet-v1` → `v2`) para que los teléfonos reciban el cambio.
 - Las fotos de cada persona se guardan solo en su teléfono. En "Mi armario" pueden descargar un respaldo.
+
+## Cuánta gente usa Plotty Closet (contador)
+- El contador es **GoatCounter** (goatcounter.com). Ahí ves cuántas personas abren la app, desde qué país y qué celular.
+- El nombre de tu cuenta va en `plotty-closet/index.html`, en la línea `const CONTADOR='';` (ej. `const CONTADOR='plottycloset';`). Si está vacío, no se cuenta nada.
+- En el panel verás:
+  - `/plotty-closet/` → la abrieron desde el navegador.
+  - `/plotty-closet/abierta-desde-icono` → la abrieron desde el ícono (la tienen instalada).
+  - `instalada` → cuántos teléfonos la instalaron (cuenta 1 vez por teléfono).
+  - `desbloqueada` → cuántos teléfonos pusieron un código válido (1 vez por teléfono).
+- Solo cuenta desde que se activó el contador; lo anterior no se puede recuperar.

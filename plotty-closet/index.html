@@ -682,6 +682,13 @@ function renderPlan(){const el=$('#plan');renderRem();
  el.innerHTML=pro?'':`<div class="plan">Plan gratis: ${Math.min(items.length,LIMITE)} de ${LIMITE} prendas<button class="btn" id="goPro">Desbloquear</button></div>`}
 /* ---- instalar y respaldo ---- */
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
+/* ---- contador de uso (GoatCounter). Escribe entre las comillas el nombre de tu cuenta, ej. 'plottycloset'. Vacío = no cuenta nada ---- */
+const CONTADOR='';
+function contar(p,evento){if(!CONTADOR||location.protocol!=='https:')return;
+ try{const q=new URLSearchParams({p,t:document.title,rnd:Math.random().toString(36).slice(2)});if(evento)q.set('e','true');
+  if(!evento&&document.referrer)q.set('r',document.referrer);q.set('s',screen.width+','+screen.height+','+(devicePixelRatio||1));
+  const i=new Image();i.referrerPolicy='no-referrer-when-downgrade';i.src='https://'+CONTADOR+'.goatcounter.com/count?'+q}catch(_){}}
+function contarUnaVez(nombre){const k='pc-gc-'+nombre;if(LS.get(k)==='1')return;LS.set(k,'1');contar(nombre,true)}
 /* ---- favoritos y mi semana ---- */
 const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],hoyI=()=>(new Date().getDay()+6)%7;
 const limpia=x=>String(x).replace(/[^\w-]/g,'').slice(0,40);
@@ -848,7 +855,7 @@ const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let promptInst=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;$('#instBtn').hidden=false;$('#instTxt').textContent='Así la abres desde su ícono y no la pierdes. Tus prendas se guardan en este teléfono.';mostrarInst()});
-addEventListener('appinstalled',()=>{$('#inst').className='';LS.set('pc-inst','1')});
+addEventListener('appinstalled',()=>{$('#inst').className='';LS.set('pc-inst','1');contarUnaVez('instalada')});
 function mostrarInst(forzar){if(instalada()||LS.get('pc-inst')==='1')return;
  const no=+LS.get('pc-inst-no')||0;if(!forzar&&Date.now()-no<3*864e5)return;
  if(!promptInst)$('#instTxt').textContent=ios?'En iPhone, Safari borra las prendas si pasas 7 días sin abrir la app. Instálala antes de subir tus fotos: toca Compartir (el cuadro con la flecha) y luego "Agregar a inicio".':'Toca el menú ⋮ del navegador y elige "Instalar app" o "Agregar a la pantalla principal". Así no la pierdes.';
@@ -1021,7 +1028,7 @@ $('#closet').onclick=e=>{const m=e.target.closest('[data-mix]'),d=e.target.close
 $('#plan').onclick=e=>{if(e.target.closest('#goPro')){proDest='';show('pro')}};
 $('#cfrm').onsubmit=async e=>{e.preventDefault();const st=$('#pst'),v=$('#cin').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(!v){st.textContent='Escribe tu código.';return}
- try{if(CODIGOS.has(await huella(v))){pro=true;try{localStorage.setItem(KEY,'1')}catch(_){}
+ try{if(CODIGOS.has(await huella(v))){pro=true;try{localStorage.setItem(KEY,'1')}catch(_){}contarUnaVez('desbloqueada');
    st.textContent='¡Listo! Plotty Closet está desbloqueado. Guarda tu código: lo vas a necesitar si cambias de teléfono o de navegador.';$('#cin').value='';renderAll();setTimeout(()=>{openEd(null);if(proDest==='color'){proDest='';irColor()}else if(proDest==='looks'){proDest='';renderLooks();show('looks')}else{show('mix');mostrarInst(true)}},1200)}
   else st.textContent='Ese código no es válido. Revisa que esté bien escrito.'}
  catch(_){st.textContent='No se pudo revisar el código. Abre la app desde su enlace (https) e intenta otra vez.'}};
@@ -1204,6 +1211,7 @@ setTimeout(()=>mostrarInst(false),1500);
   if(!byId(base)){const t=all().find(i=>i.cat==='top');base=t?t.id:(all()[0]||{}).id}renderAll();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
  catch(_){idb=null;note('No se pudo abrir el almacenamiento del teléfono (¿modo incógnito?). Lo que agregues se perderá al cerrar.')}
+ contar(instalada()?'/plotty-closet/abierta-desde-icono':'/plotty-closet/');if(instalada())contarUnaVez('instalada');
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 }

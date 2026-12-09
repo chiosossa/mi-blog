@@ -1,5 +1,5 @@
 // Permite que la app abra sin internet. Si cambias index.html, sube el número de versión.
-const CACHE = 'plotty-closet-v26';
+const CACHE = 'plotty-closet-v27';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -15,6 +15,7 @@ self.addEventListener('activate', e => {
 // Primero intenta la red (para recibir actualizaciones); si no hay internet, usa lo guardado.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (e.request.url.includes('goatcounter.com')) return; // el contador no se guarda en el teléfono
   e.respondWith(
     fetch(e.request)
       .then(res => {
