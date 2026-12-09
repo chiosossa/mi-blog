@@ -683,7 +683,7 @@ function renderPlan(){const el=$('#plan');renderRem();
 /* ---- instalar y respaldo ---- */
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
 /* ---- contador de uso (GoatCounter). Escribe entre las comillas el nombre de tu cuenta, ej. 'plottycloset'. Vacío = no cuenta nada ---- */
-const CONTADOR='';
+const CONTADOR='plottycloset';
 function contar(p,evento){if(!CONTADOR||location.protocol!=='https:')return;
  try{const q=new URLSearchParams({p,t:document.title,rnd:Math.random().toString(36).slice(2)});if(evento)q.set('e','true');
   if(!evento&&document.referrer)q.set('r',document.referrer);q.set('s',screen.width+','+screen.height+','+(devicePixelRatio||1));
